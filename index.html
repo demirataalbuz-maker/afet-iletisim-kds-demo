@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>5 Dakikada Proje — Afet İletişim KDS · Deprem Öncesi Şebeke Dayanıklılık Planı</title>
+  <link rel="stylesheet" href="ortak.css"/>
+</head>
+<body>
+  <header id="ortakTopBar"></header>
+  <div id="topWarnStrip"></div>
+
+  <main class="page-shell">
+    <!-- Hero: 5 Dakikada Proje -->
+    <section class="page-hero">
+      <div class="page-hero-kicker">&#9679; 5 Dakikada Proje Özeti · İstanbul 4 Pilot İlçe &amp; 6 Şubat Doğrulaması</div>
+      <h1>Deprem Olmadan Önce Mobil Şebeke Dayanıklılık Planı</h1>
+      <p class="page-hero-lead">
+        Büyük bir depremde iletişim kesintisinin ana nedeni yalnızca binaların yıkılması değil; elektrik şebekesinin çökmesi,
+        çatı baz istasyonlarının devre dışı kalması ve enkazla kapanan sokaklar yüzünden sahaya ulaşılamamasıdır.
+        Bu karar destek sistemi, <strong>deprem olmadan önce</strong> hangi sahalara jeneratör/akü önceliği verileceğini ve
+        mobil baz istasyonlarının (<strong>COW</strong>) nerede bekleyeceğini açık verilerle hesaplar.
+      </p>
+      <div class="page-cta-row">
+        <a class="page-btn page-btn--primary" href="onplan.html">1. İstanbul Ön Planı Aç →</a>
+        <a class="page-btn" href="onplan.html?demo=1">&#9654; 5 Adımlı Sunum Modu</a>
+        <a class="page-btn" href="dogrulama.html">3. Doğrulama Karnesi</a>
+        <a class="page-btn" href="kriz.html">2. 6 Şubat Zaman Çizelgesi</a>
+        <a class="page-btn" href="simulator.html">4. Sarsıntı Simülatörü</a>
+      </div>
+    </section>
+
+    <!-- Blok 1 & 2: Sorun ve Fikir -->
+    <section class="page-section" aria-label="Sorun ve fikir">
+      <div class="page-section-head">
+        <h2>1. Sorun ve Çözüm Fikri</h2>
+        <span class="ortak-src-tag">4 Pilot İlçe · 55 Marmara Senaryosu · GBA k=0,75</span>
+      </div>
+      <div class="page-grid-2">
+        <article class="story-card">
+          <h3>Sorun: Depremde Baz İstasyonları Susar</h3>
+          <p>
+            Deprem anında elektrik kesilince baz istasyonu aküleri birkaç saat içinde tükenir; çatı üstündeki istasyonlar ağır
+            hasarlı binalarla birlikte devre dışı kalır. Enkaz yüzünden kapanan dar sokaklar yakıt ve mobil istasyon araçlarının
+            bölgeye girişini geciktirir.
+          </p>
+          <div class="story-meta" id="sorunStats">Veri yükleniyor...</div>
+        </article>
+        <article class="story-card">
+          <h3>Fikir: Deprem Olmadan Önce İki Karar</h3>
+          <p>
+            Her şeyi deprem sonrasına bırakmak yerine açık verilerle (İBB 2019 hasar dağılımı, bina yükseklikleri, sokak genişlikleri,
+            55 Marmara fayı senaryosu) iki karar <strong>önceden</strong> verilir: (1) mevcut sahalardan hangisine önce jeneratör/akü
+            konacak, (2) mobil baz istasyonları (COW) enkazdan etkilenmeyen hangi güvenli noktalarda bekleyecek.
+          </p>
+          <div class="story-meta">
+            <span class="ortak-src-tag">İBB 2019 + OSM + GBA + Copernicus DEM</span>
+            <span class="ortak-src-tag">SENTETİK sahalar · olasılık tahmini</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Blok 3: 3 Ana Sonuç (dinamik olarak JS paketlerinden doldurulur) -->
+    <section class="page-section" aria-label="Üç ana sonuç">
+      <div class="page-section-head">
+        <h2>2. Ne Bulduk? (3 Ana Sonuç)</h2>
+        <span class="ortak-src-tag">ozet_sonuclar.js · dogrulama_ozet.js</span>
+      </div>
+      <div class="page-grid-3" id="anaSonuclarGrid">
+        <div class="story-card"><p>Sonuçlar yükleniyor...</p></div>
+      </div>
+    </section>
+
+    <!-- 4 Mod Gezinme Kartları -->
+    <section class="page-section" aria-label="Sistem modları">
+      <div class="page-section-head">
+        <h2>3. Sistemi İncele (4 Mod)</h2>
+        <span class="ortak-src-tag">Tamamı sunucusuz · çevrimdışı çalışır</span>
+      </div>
+      <div class="page-grid-4">
+        <a class="mod-card" href="onplan.html">
+          <div class="mod-card-num">Mod 1 · İstanbul Pilotu</div>
+          <div class="mod-card-title">Ön Plan Haritası</div>
+          <div class="mod-card-desc">
+            Bakırköy, Fatih, Zeytinburnu ve Avcılar için COW konumları, kapanma olasılığı yüksek yollar,
+            Kaç COW / Yıllık Fayda / Sağlam Plan kartları ve tarayıcı içi canlı hesap motoru.
+          </div>
+          <div class="mod-card-go">Ön Planı Aç →</div>
+        </a>
+        <a class="mod-card" href="kriz.html">
+          <div class="mod-card-num">Mod 2 · 6 Şubat 2023</div>
+          <div class="mod-card-title">Deprem Anı Zaman Çizelgesi</div>
+          <div class="mod-card-desc">
+            Antakya, K.Maraş, Adıyaman, İslahiye ve Osmaniye'de 30. dakikadan 5. güne kadar yalnız o saatte
+            yayımlanmış verilerle sarsıntı, yol kapanması ve uydu güncellemeleri.
+          </div>
+          <div class="mod-card-go">6 Şubat Çizelgesini Aç →</div>
+        </a>
+        <a class="mod-card" href="dogrulama.html">
+          <div class="mod-card-num">Mod 3 · Dürüst Karne</div>
+          <div class="mod-card-title">Doğrulama Sonuçları</div>
+          <div class="mod-card-desc">
+            Neyi test ettik, ne tuttu, ne tutmadı? 6 Şubat kör testleri, Adıyaman saha sınaması, uydu hasar
+            denemeleri (başarısız 1. deneme dahil) ve 4 tarihi deprem geri testi.
+          </div>
+          <div class="mod-card-go">Doğrulama Karnesini Aç →</div>
+        </a>
+        <a class="mod-card" href="simulator.html">
+          <div class="mod-card-num">Mod 4 · Etkileşimli</div>
+          <div class="mod-card-title">Türkiye Sarsıntı Simülatörü</div>
+          <div class="mod-card-desc">
+            İstediğiniz fay veya ilçe üzerinde büyüklük seçip dalga yayılımını, hissedilen şiddeti ve
+            İstanbul 55-senaryo eşleşmesini tarayıcıda canlı deneyin.
+          </div>
+          <div class="mod-card-go">Simülatörü Aç →</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Blok 4: Sınırlar Kutusu -->
+    <section class="page-section" aria-label="Sınırlar ve varsayımlar">
+      <div class="page-section-head">
+        <h2>4. Açık Sınırlarımız ve Varsayımlar</h2>
+        <span class="ortak-pill ortak-pill--warn">Dürüst Raporlama</span>
+      </div>
+      <div id="limitsContainer"></div>
+    </section>
+
+    <!-- Kısa Terim Sözlüğü -->
+    <section class="page-section" aria-label="Kısa terim sözlüğü">
+      <div class="page-section-head">
+        <h2>Kısa Terim Sözlüğü (7 Temel Kavram)</h2>
+        <span class="ortak-src-tag">Sade dil kılavuzu</span>
+      </div>
+      <div id="glossaryContainer"></div>
+    </section>
+  </main>
+
+  <script src="ortak.js"></script>
+  <script src="data/istanbul/manifest.js"></script>
+  <script src="data/istanbul/ozet_sonuclar.js"></script>
+  <script src="data/istanbul/dogrulama_ozet.js"></script>
+  <script src="sim/presets_and_backtest.js"></script>
+  <script src="index_app.js"></script>
+</body>
+</html>

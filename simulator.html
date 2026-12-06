@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Deprem Simülatörü (Mod 4) — Afet İletişim KDS · Deprem Öncesi Şebeke Dayanıklılık Planı</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl.css"/>
+  <link rel="stylesheet" href="ortak.css"/>
+  <link rel="stylesheet" href="sim/sim.css"/>
+</head>
+<body class="sim-body">
+  <!-- Ortak 4 Mod Üst Çubuğu (site/ortak.js) -->
+  <header id="ortakTopBar"></header>
+
+  <!-- SİM4 Zorunlu Sabit Uyarı Şeridi (Her Ekranda Görünür) -->
+  <div id="simWarnStrip"></div>
+
+  <main class="sim-workspace">
+    <!-- Sol Kontrol ve Etki Paneli -->
+    <aside class="sim-sidebar" aria-label="Simülatör kontrolleri ve etki özeti">
+
+      <!-- 1. Yer Seçimi ve Hazır Senaryolar (SİM2) -->
+      <section class="sim-section">
+        <div class="sim-section-head">
+          <h2>1. Yer ve Senaryo Seçimi</h2>
+          <span class="ortak-src-tag">MTA Diri Fay Verisi</span>
+        </div>
+
+        <div class="sim-search-wrap">
+          <input id="placeSearch" class="sim-input" type="search" autocomplete="off"
+                 placeholder="İl veya ilçe ara (örn. İstanbul, Bakırköy, İzmir, Antakya) ya da haritaya tıkla..."/>
+          <div id="searchResults" class="sim-search-results"></div>
+        </div>
+
+        <div id="presetGrid" class="sim-preset-grid"></div>
+
+        <!-- İstanbul seçilince çıkan modlar arası bağlantı (ORTAK_SITE_PLANI.md) -->
+        <div id="istanbulCrossBanner" class="sim-cross-banner">
+          <div>
+            <strong>İstanbul / Bakırköy hazır planı:</strong><br/>
+            <span style="font-size:10.5px;">Bu bölge için dayanıklı COW ön planı ve en yakın senaryo eşleşmesi hazır.</span>
+          </div>
+          <a id="istCrossLink" class="sim-cross-btn" href="onplan.html" title="İstanbul Ön Plan sayfasını aç">
+            Ön Planı Aç →
+          </a>
+          <a class="sim-cross-btn" href="onplan.html?demo=1" title="Tam ekran otomatik jüri anlatımını başlat" style="margin-left:4px;">
+            &#9654; Jüri Demosu
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. Büyüklük, Belirsizlik Seviyesi ve Başlat (SİM2) -->
+      <section class="sim-section">
+        <div class="sim-section-head">
+          <h2>2. Büyüklük ve Belirsizlik Seviyesi</h2>
+          <span class="ortak-src-tag">ASB14 · WC94 · Vs30</span>
+        </div>
+
+        <div class="sim-slider-row">
+          <input id="magSlider" class="sim-range" type="range" min="5.5" max="8.0" step="0.1" value="7.4" aria-label="Deprem büyüklüğü Mw"/>
+          <div id="magVal" class="sim-mag-badge">Mw 7,4</div>
+        </div>
+
+        <div id="istMagPills" style="display:flex;gap:5px;align-items:center;font-size:10.5px;color:var(--muted);">
+          <span>Marmara aralığı:</span>
+          <button class="sim-btn-secondary ist-mag-pill" data-mag="7.2" style="padding:3px 8px;font-size:10.5px;">Mw 7,2</button>
+          <button class="sim-btn-secondary ist-mag-pill" data-mag="7.4" style="padding:3px 8px;font-size:10.5px;">Mw 7,4</button>
+          <button class="sim-btn-secondary ist-mag-pill" data-mag="7.5" style="padding:3px 8px;font-size:10.5px;">Mw 7,5</button>
+        </div>
+
+        <div class="sim-level-group" role="group" aria-label="Sarsıntı belirsizlik seviyesi">
+          <button class="sim-level-btn" data-sigma="-1">İyi (−1σ)<small>16. yüzdelik</small></button>
+          <button class="sim-level-btn active" data-sigma="0">Medyan<small>ASB14 orta</small></button>
+          <button class="sim-level-btn" data-sigma="1">Kötü (+1σ)<small>84. yüzdelik</small></button>
+        </div>
+
+        <div class="sim-start-row">
+          <button id="btnStartSim" class="sim-btn-primary">▶ Depremi Başlat (Dalga Animasyonu)</button>
+          <button id="btnInstantSim" class="sim-btn-secondary" title="Animasyonu atlayıp şiddet haritasını hemen göster">Hemen</button>
+        </div>
+      </section>
+
+      <!-- 3. Kaynak Özeti ve Temel Göstergeler (SİM3) -->
+      <section class="sim-section">
+        <div class="sim-section-head">
+          <h2 class="gold">3. Sarsıntı ve Maruz Kalan Nüfus</h2>
+          <span class="ortak-src-tag">WorldPop 2020</span>
+        </div>
+
+        <div id="sourceSummary" class="sim-source-info">Veriler hazırlanıyor...</div>
+
+        <div class="sim-kpi-grid">
+          <div class="sim-kpi">
+            <div class="lbl">Tepe Şiddet (MMI)</div>
+            <div id="kpiMaxMmi" class="val">—</div>
+            <div class="sub">Worden (2012)</div>
+          </div>
+          <div class="sim-kpi">
+            <div class="lbl">Tepe İvme (PGA)</div>
+            <div id="kpiMaxPga" class="val">—</div>
+            <div id="kpiMaxPgv" class="sub">PGV: —</div>
+          </div>
+          <div class="sim-kpi">
+            <div class="lbl">MMI ≥ VII Nüfus</div>
+            <div id="kpiPop7" class="val">—</div>
+            <div id="kpiPop8Sub" class="sub">MMI ≥ VIII: —</div>
+          </div>
+        </div>
+
+        <div class="sim-note-muted">
+          <strong>Önemli:</strong> Aşağıdaki sayılar her MMI şiddet düzeyinde <em>maruz kalan nüfus</em> tahminidir (WorldPop 2020, CC BY 4.0); <strong>ölüm sayısı değildir.</strong>
+        </div>
+
+        <div id="mmiBars" style="display:flex;flex-direction:column;gap:5px;"></div>
+      </section>
+
+      <!-- 4. Telekom Vekili & Kaba COW Göstergesi (SİM3) -->
+      <section class="sim-section">
+        <div class="sim-section-head">
+          <h2>4. Baz İstasyonu Vekili ve Kaba COW Göstergesi</h2>
+          <span class="ortak-src-tag">OpenCelliD Vekili</span>
+        </div>
+
+        <div class="sim-kpi-grid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="sim-kpi">
+            <div class="lbl">MMI ≥ VIII Açık-Veri Saha (Vekil)</div>
+            <div id="kpiCells8" class="val" style="color:var(--orange);">—</div>
+            <div id="kpiCells7Sub" class="sub">MMI ≥ VII: —</div>
+          </div>
+          <div class="sim-kpi">
+            <div class="lbl">Kaba COW Göstergesi (Vekil)</div>
+            <div id="kpiCowRange" class="val" style="color:var(--cyan);">—</div>
+            <div class="sub">18.000 kişi/COW vekil aralığı</div>
+          </div>
+        </div>
+
+        <div class="sim-note-muted">
+          Baz istasyonu konumları <strong>OpenCelliD açık verisinden (eksik olabilir, vekil)</strong> türetilmiştir; gerçek operatör envanterinin tamamını yansıtmaz. COW sayısı yalnızca kaba başlangıç aralığıdır.
+        </div>
+      </section>
+
+      <!-- 4b. İstanbul 55-Senaryo Eşleştirme ve Ön Plan (G3) -->
+      <section id="istanbulMatcherSection" class="sim-section">
+        <div class="sim-section-head">
+          <h2 class="gold">4b. İstanbul 55-Senaryo Eşleştirme ve Ön Plan</h2>
+          <span class="ortak-src-tag">55 Marmara Senaryosu · GBA k=0,75</span>
+        </div>
+
+        <div class="ist-match-toolbar">
+          <label for="istPlanDistrictSel" style="font-size:10.5px;color:var(--muted);">İlçe planı:</label>
+          <select id="istPlanDistrictSel" class="ist-select">
+            <option value="bakirkoy">Bakırköy</option>
+            <option value="fatih">Fatih</option>
+            <option value="zeytinburnu">Zeytinburnu</option>
+            <option value="avcilar">Avcılar</option>
+          </select>
+          <button type="button" id="btnUseSimMatch" class="sim-btn-secondary" style="padding:3px 8px;font-size:10.5px;">Simülatörden Eşle</button>
+        </div>
+
+        <div id="istMatchOutput" class="ist-match-output">
+          Simülasyon çalışınca 4 pilot ilçe PGA'sına göre en yakın Marmara senaryosu burada gösterilir.
+        </div>
+
+        <details class="ist-manual-box">
+          <summary>Ayrıntı: Sarsıntı Verisi (ShakeMap / Manuel Giriş)</summary>
+          <div class="ist-manual-grid">
+            <label>Bakırköy (g) <input id="manPgaBakirkoy" type="number" step="0.001" min="0" value="0.288"/></label>
+            <label>Fatih (g) <input id="manPgaFatih" type="number" step="0.001" min="0" value="0.220"/></label>
+            <label>Zeytinburnu (g) <input id="manPgaZeytinburnu" type="number" step="0.001" min="0" value="0.236"/></label>
+            <label>Avcılar (g) <input id="manPgaAvcilar" type="number" step="0.001" min="0" value="0.214"/></label>
+            <label>Mw (isteğe bağlı) <input id="manMag" type="number" step="0.1" min="5.0" max="8.2" value="7.4"/></label>
+            <label class="ist-chk-lbl"><input id="manUseMag" type="checkbox" checked/> Mw dahil et</label>
+          </div>
+          <div class="ist-manual-actions">
+            <button type="button" id="btnRunManualMatch" class="sim-btn-secondary" style="padding:4px 9px;font-size:10.5px;">Senaryo Eşleştir</button>
+            <button type="button" id="btnLoadSampleShakemap" class="sim-btn-secondary" style="padding:4px 9px;font-size:10.5px;">Örnek ShakeMap (M7,4)</button>
+          </div>
+          <textarea id="manShakemapJson" class="ist-json-area" rows="3" placeholder='İsteğe bağlı JSON: {"M":7.4,"pga_g":{"bakirkoy":0.29,"fatih":0.22,"zeytinburnu":0.24,"avcilar":0.21}} veya Point GeoJSON'></textarea>
+          <button type="button" id="btnParseShakemapJson" class="sim-btn-secondary" style="padding:4px 9px;font-size:10.5px;margin-top:4px;">JSON'dan Eşleştir</button>
+        </details>
+
+        <div class="sim-note-muted">
+          Eşleştirme <code>log10(PGA)</code> yakınlığına dayanır (<strong>VARSAYIM</strong> <code>σ_log10 = 0,15</code>, <code>σ_M = 0,25</code>); tek senaryo seçimi yüksek belirsizlik taşıyabilir. Gösterilen COW planı 55 senaryoya karşı önceden hazırlanmış dayanıklı plandır.
+        </div>
+      </section>
+
+      <!-- 5. İsteğe Bağlı Can Kaybı Katmanı — Varsayılanda KAPALI (SİM3) -->
+      <section id="secPager" class="sim-section">
+        <label class="sim-toggle-row" for="pagerToggle">
+          <span style="color:var(--amber);">5. Can Kaybı Aralığı — USGS PAGER (İsteğe Bağlı)</span>
+          <span>
+            <input id="pagerToggle" type="checkbox" style="transform:scale(1.15);cursor:pointer;"/>
+            <span style="font-size:10px;color:var(--muted);margin-left:3px;">Göster</span>
+          </span>
+        </label>
+        <div style="margin-top:-4px;"><span class="ortak-src-tag">usgs_pager_fatality_v2_2.xml · OFR 2009-1136</span></div>
+
+        <div id="pagerBody" class="sim-pager-body">
+          <div id="pagerRangeBox" class="pager-range-box pager-green">—</div>
+          <div class="sim-note-muted">PAGER olasılık dağılımı (lognormal aralık, tek sayı gösterilmez):</div>
+          <div id="pagerHist" class="pager-hist"></div>
+          <div class="sim-note-muted">
+            <strong>Kaynak:</strong> Jaiswal &amp; Wald (2010), <em>Earthquake Spectra</em> 26(4):1017–1037; USGS OFR 2009-1136 (Denk. 1–2 s. 7, Ek II s. 49, Ek III s. 51–52); resmi USGS <code>losspager</code> v2.2 <code>fatality.xml</code> (<code>TR</code>: θ=11,067, β=0,106, ζ=1,439; 1974–2005 arası 81 Türkiye depremi). Kaba ampirik aralık tahminidir; gün saati ve yerel bina stoğu değişimini içermez.
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Etki Alanındaki İl ve İlçeler (SİM3) -->
+      <section class="sim-section">
+        <div class="sim-section-head">
+          <h2>6. Etki Alanındaki İl ve İlçeler</h2>
+          <span class="ortak-src-tag">GeoNames Yerleşimler</span>
+        </div>
+        <table class="sim-table">
+          <thead>
+            <tr><th>Yerleşim</th><th>Tahmini MMI</th><th>PGA</th><th>R_jb</th></tr>
+          </thead>
+          <tbody id="affectedPlacesBody"></tbody>
+        </table>
+      </section>
+
+      <!-- 7. SİM4 Zorunlu Geri Test Paneli (4 Tarihi Deprem) -->
+      <section id="secBacktest" class="sim-section">
+        <div class="sim-section-head">
+          <h2 class="gold">7. Ölçülmüş Geri Test (4 Tarihi Deprem)</h2>
+          <span class="ortak-src-tag">USGS ShakeMap Geri Testi</span>
+        </div>
+        <div id="backtestSummary" class="sim-note-muted">Yükleniyor...</div>
+        <table class="sim-table">
+          <thead>
+            <tr>
+              <th>Tarihi Deprem</th>
+              <th>Medyan |ln PGA|</th>
+              <th>|ΔMMI|</th>
+              <th>PAGER / AFAD Gerçek</th>
+            </tr>
+          </thead>
+          <tbody id="backtestBody"></tbody>
+        </table>
+        <div class="sim-note-muted">
+          Kıyas: Simülatör medyan çıktısı vs. USGS son ShakeMap (<code>PGA ≥ 0,01 g</code>). İzmir 2020'deki uzak-alan alüvyon havza büyütmesi (Bayraklı) ve 2023 yakın-fay yönlülük pikleri tek-boyutlu Vs30 medyan GMPE ile tam yakalanmaz; tüm sonuçlar olduğu gibi raporlanır. Satıra tıklayarak olayı haritada oynatabilirsiniz.
+        </div>
+      </section>
+
+      <!-- 8. Bina Düzeyi Notu (SİM3 — hoca sunumunda varsayılan kapalı) -->
+      <section class="sim-section">
+        <details class="ist-manual-box" id="bldgLayerDetails">
+          <summary>8. Ayrıntı: Bina Düzeyi Katmanı (6 Şubat Bölgeleri)</summary>
+          <div style="margin-top:6px;">
+            <span class="ortak-src-tag">6 Şubat v4 Dondurulmuş Model</span>
+            <div id="bldgLayerNote" class="sim-note-muted" style="margin-top:5px;">
+              Sağ üstteki "6 Şubat Binaları" düğmesini açıp Antakya, İslahiye, Adıyaman, K.Maraş veya Osmaniye'ye yaklaşınca (zoom ≥ 12) önceden hesaplanmış dondurulmuş v4 hasar olasılıkları yüklenir.
+            </div>
+          </div>
+        </details>
+      </section>
+    </aside>
+
+    <!-- Sağ 3B MapLibre Harita Alanı -->
+    <section class="sim-map-wrap" aria-label="Etkileşimli 3B sarsıntı haritası">
+      <div id="simMap"></div>
+
+      <!-- Üst Dalga Sayacı (SİM2) -->
+      <div class="sim-timer-hud" role="status" aria-live="polite">
+        <span id="timerText" class="sim-timer-main">Deprem anından sonra: 0:00</span>
+        <span class="sim-wave-tag" style="color:#22d3ee;"><span class="dot-p"></span><span id="pWaveKm">P: 0 km</span></span>
+        <span class="sim-wave-tag" style="color:#fb923c;"><span class="dot-s"></span><span id="sWaveKm">S: 0 km</span></span>
+      </div>
+
+      <!-- Harita Katman Araçları -->
+      <div class="sim-map-tools">
+        <button id="btnToggle3D" class="sim-map-tool-btn active">3B Eğik Görünüm</button>
+        <button id="btnToggleFaults" class="sim-map-tool-btn active">GAF-DB Fay İzleri</button>
+        <button id="btnToggleCells" class="sim-map-tool-btn">Baz İstasyonları (Açık Veri)</button>
+        <button id="btnToggleBldg" class="sim-map-tool-btn">6 Şubat Binaları (v4)</button>
+      </div>
+
+      <!-- MMI Şiddet Renk Anahtarı -->
+      <div class="sim-legend-box">
+        <div style="font-weight:800;color:var(--text);">MMI Şiddet Ölçeği (Worden 2012)</div>
+        <div id="mmiLegendScale" class="sim-legend-scale"></div>
+        <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:9.2px;">
+          <span>IV Hafif</span><span>VI Güçlü</span><span>VIII Şiddetli</span><span>X Aşırı</span>
+        </div>
+      </div>
+
+      <!-- Görünür Taban Harita ve Veri Atıfları (SİM1 & SİM5) -->
+      <div class="sim-attrib-bar">
+        <div class="sim-attrib-inner">
+          Taban harita: © OpenStreetMap contributors (ODbL) · Faylar: GEM GAF-DB 2021 (CC BY-SA 4.0) ·
+          Vs30: USGS · Nüfus: WorldPop 2020 (CC BY 4.0) · Sahalar: OpenCelliD (CC BY-SA 4.0, vekil) ·
+          Yerleşimler: GeoNames (CC BY 4.0) · Harita motoru: MapLibre GL JS
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Tümü yerel — internetten kütüphane çekilmez, file:/// çift tıklamayla çalışır -->
+  <script src="vendor/maplibre-gl.js"></script>
+  <script src="ortak.js"></script>
+  <script src="sim/engine.js"></script>
+  <script src="sim/sim_bundle.js"></script>
+  <script src="sim/presets_and_backtest.js"></script>
+  <script src="data/istanbul/senaryo_matrisi.js"></script>
+  <script src="sim/istanbul_matcher.js"></script>
+  <script src="sim/app.js"></script>
+</body>
+</html>

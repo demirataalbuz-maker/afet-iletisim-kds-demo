@@ -1,0 +1,806 @@
+/* GL11 EK-1 Tarayıcı Deprem Simülatörü — Sayfa Stilleri (site/sim/sim.css)
+ * Ortak renkler ve yazı tipleri site/ortak.css'den gelir.
+ */
+body.sim-body {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.sim-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* ---- Sol Kontrol ve İstatistik Paneli ---- */
+.sim-sidebar {
+  width: 440px;
+  max-width: 45vw;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 10px 12px 16px;
+  gap: 10px;
+  z-index: 10;
+}
+
+.sim-sidebar::-webkit-scrollbar {
+  width: 7px;
+}
+.sim-sidebar::-webkit-scrollbar-thumb {
+  background: #273752;
+  border-radius: 4px;
+}
+
+.sim-section {
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sim-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sim-section-head h2 {
+  font-size: 12.2px;
+  font-weight: 800;
+  color: var(--cyan);
+  letter-spacing: 0.01em;
+}
+
+.sim-section-head h2.gold {
+  color: var(--gold);
+}
+
+/* ---- Arama Kutusu ---- */
+.sim-search-wrap {
+  position: relative;
+}
+
+.sim-input {
+  width: 100%;
+  background: #17233a;
+  color: var(--text);
+  border: 1px solid #354b6e;
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+  outline: none;
+}
+
+.sim-input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18);
+}
+
+.sim-search-results {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: #0d182d;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 50;
+  display: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.sim-search-results.open {
+  display: block;
+}
+
+.sim-search-item {
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(38, 53, 79, 0.5);
+}
+
+.sim-search-item:hover {
+  background: rgba(34, 211, 238, 0.14);
+}
+
+.sim-search-item small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+/* ---- Hazır Senaryo Düğmeleri ---- */
+.sim-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.sim-preset-btn {
+  background: #152238;
+  color: var(--text-soft);
+  border: 1px solid #2b3e5c;
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  font-size: 11.2px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.25;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.sim-preset-btn small {
+  display: block;
+  font-size: 9.6px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.sim-preset-btn:hover {
+  background: #1e3150;
+  border-color: #4a6691;
+  color: #fff;
+}
+
+.sim-preset-btn.active {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.sim-preset-btn.wide {
+  grid-column: span 2;
+  background: #152238;
+  border-color: #2b3e5c;
+}
+
+.sim-preset-btn.wide.active {
+  background: rgba(234, 179, 8, 0.2);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* ---- Büyüklük Kaydırıcısı ve Seviye Seçici ---- */
+.sim-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-mag-badge {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--gold);
+  min-width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"].sim-range {
+  flex: 1;
+  accent-color: var(--cyan);
+  cursor: pointer;
+  height: 6px;
+}
+
+.sim-level-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.sim-level-btn {
+  background: #152238;
+  color: var(--text-soft);
+  border: 1px solid #2c405e;
+  border-radius: var(--radius-sm);
+  padding: 5px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.sim-level-btn small {
+  display: block;
+  font-size: 9.2px;
+  opacity: 0.78;
+}
+
+.sim-level-btn.active {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.sim-level-btn[data-sigma="1"].active {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: var(--red);
+  color: #fecaca;
+}
+
+.sim-level-btn[data-sigma="-1"].active {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: var(--green);
+  color: #bbf7d0;
+}
+
+.sim-start-row {
+  display: flex;
+  gap: 6px;
+}
+
+.sim-btn-primary {
+  flex: 1;
+  background: linear-gradient(90deg, #dc2626 0%, #f97316 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+
+.sim-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.sim-btn-primary:active {
+  transform: scale(0.99);
+}
+
+.sim-btn-secondary {
+  background: #1a2942;
+  color: var(--text-soft);
+  border: 1px solid #354b6e;
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sim-btn-secondary:hover {
+  background: #243757;
+  color: #fff;
+}
+
+/* ---- İstanbul Ön Plan Bağlantı Kartı (ORTAK_SITE_PLANI.md) ---- */
+.sim-cross-banner {
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #cffafe;
+}
+
+.sim-cross-banner.visible {
+  display: flex;
+}
+
+.sim-cross-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(34, 211, 238, 0.65);
+  background: rgba(34, 211, 238, 0.16);
+  color: #cffafe;
+  font-size: 10.8px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sim-cross-btn:hover {
+  background: rgba(34, 211, 238, 0.28);
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+
+/* ---- KPI Izgarası ve MMI Çubukları ---- */
+.sim-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.sim-kpi {
+  background: #14223a;
+  border: 1px solid #26395a;
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+
+.sim-kpi .lbl {
+  font-size: 9.8px;
+  color: var(--muted);
+}
+
+.sim-kpi .val {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-kpi .sub {
+  font-size: 9.4px;
+  color: var(--text-soft);
+  margin-top: 1px;
+}
+
+.mmi-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 78px;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.2px;
+}
+
+.mmi-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 10.8px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: #090d16;
+  text-align: center;
+}
+
+.mmi-bar-track {
+  height: 12px;
+  background: #0b1324;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #22324d;
+}
+
+.mmi-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.25s ease;
+}
+
+.mmi-pop-val {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* ---- Tablolar (İl/İlçe & Geri Test) ---- */
+.sim-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.sim-table th {
+  text-align: left;
+  color: var(--muted);
+  font-size: 9.8px;
+  font-weight: 700;
+  padding: 4px 5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-table td {
+  padding: 4px 5px;
+  border-bottom: 1px solid rgba(38, 53, 79, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-table tr.clickable {
+  cursor: pointer;
+}
+
+.sim-table tr.clickable:hover {
+  background: rgba(34, 211, 238, 0.1);
+}
+
+/* ---- İsteğe Bağlı PAGER Katmanı ---- */
+.sim-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sim-pager-body {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 7px;
+  font-size: 11.2px;
+}
+
+.sim-pager-body.open {
+  display: flex;
+}
+
+.pager-range-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid;
+  font-weight: 800;
+}
+
+.pager-green { background: rgba(34, 197, 94, 0.14); border-color: #22c55e; color: #bbf7d0; }
+.pager-yellow { background: rgba(234, 179, 8, 0.16); border-color: #eab308; color: #fef08a; }
+.pager-orange { background: rgba(249, 115, 22, 0.18); border-color: #f97316; color: #fed7aa; }
+.pager-red { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fecaca; }
+
+.pager-hist {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  align-items: end;
+  height: 54px;
+  padding-top: 4px;
+}
+
+.pager-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.pager-col-bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+}
+
+.pager-col-lbl {
+  font-size: 8.2px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.05;
+}
+
+/* ---- Harita Alanı ve Üst Katman Kontrolleri ---- */
+.sim-map-wrap {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  background: #060c18;
+}
+
+#simMap {
+  width: 100%;
+  height: 100%;
+}
+
+.sim-map-wrap .maplibregl-ctrl-bottom-right {
+  bottom: 28px;
+}
+
+.sim-timer-hud {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(7, 13, 25, 0.9);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 20;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+  font-size: 12px;
+}
+
+.sim-timer-main {
+  font-weight: 800;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-wave-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot-p {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid #22d3ee;
+  background: rgba(34, 211, 238, 0.25);
+}
+
+.dot-s {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f97316;
+  box-shadow: 0 0 8px #f97316;
+}
+
+.sim-map-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 20;
+}
+
+.sim-map-tool-btn {
+  background: rgba(15, 23, 42, 0.9);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 6px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.sim-map-tool-btn.active {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.sim-legend-box {
+  position: absolute;
+  bottom: 30px;
+  left: 12px;
+  background: rgba(9, 16, 31, 0.9);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 7px 10px;
+  z-index: 20;
+  font-size: 10.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sim-legend-scale {
+  display: flex;
+  gap: 2px;
+}
+
+.sim-legend-chip {
+  width: 28px;
+  padding: 2px 0;
+  text-align: center;
+  font-size: 9.8px;
+  font-weight: 800;
+  color: #070d19;
+  border-radius: 3px;
+}
+
+.sim-attrib-bar {
+  position: absolute;
+  bottom: 4px;
+  right: 8px;
+  left: 8px;
+  pointer-events: none;
+  display: flex;
+  justify-content: flex-end;
+  z-index: 15;
+}
+
+.sim-attrib-inner {
+  pointer-events: auto;
+  background: rgba(7, 13, 25, 0.82);
+  border: 1px solid rgba(38, 53, 79, 0.8);
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.sim-attrib-inner a {
+  color: #93c5fd;
+  text-decoration: none;
+}
+
+.sim-note-muted {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.sim-source-info {
+  background: rgba(22, 34, 56, 0.85);
+  border: 1px solid #2b4064;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #e2e8f0;
+}
+
+/* ---- İstanbul 55-Senaryo Eşleştirici (G3) ---- */
+.ist-match-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ist-select {
+  background: #1e293b;
+  color: var(--text);
+  border: 1px solid #3b4f6b;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ist-match-output {
+  background: rgba(16, 29, 52, 0.9);
+  border: 1px solid #284066;
+  border-radius: 7px;
+  padding: 8px 9px;
+  font-size: 11px;
+  line-height: 1.42;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ist-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid;
+}
+
+.ist-badge.dusuk { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
+.ist-badge.orta { background: rgba(234, 179, 8, 0.18); color: #fde047; border-color: rgba(234, 179, 8, 0.45); }
+.ist-badge.yuksek { background: rgba(249, 115, 22, 0.18); color: #fdba74; border-color: rgba(249, 115, 22, 0.45); }
+.ist-badge.kutuphane_disi { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+
+.ist-manual-box {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+.ist-manual-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.ist-manual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.ist-manual-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.ist-manual-grid input[type="number"] {
+  background: #1e293b;
+  color: var(--text);
+  border: 1px solid #3b4f6b;
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.ist-chk-lbl {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 5px !important;
+  padding-top: 12px;
+  color: var(--text-soft) !important;
+}
+
+.ist-manual-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+
+.ist-json-area {
+  width: 100%;
+  margin-top: 6px;
+  background: #0b1426;
+  color: var(--text);
+  border: 1px solid #334155;
+  border-radius: 5px;
+  padding: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+@media (max-width: 960px) {
+  body.sim-body {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+  .sim-workspace {
+    flex-direction: column;
+  }
+  .sim-map-wrap {
+    height: 58vh;
+    min-height: 420px;
+    overflow: hidden;
+    order: 1;
+  }
+  .sim-sidebar {
+    width: 100%;
+    max-width: none;
+    order: 2;
+    overflow: visible;
+    border-right: none;
+    border-top: 1px solid var(--border);
+  }
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Doğrulama Karnesi (Mod 3) — Afet İletişim KDS · Deprem Öncesi Şebeke Dayanıklılık Planı</title>
+  <link rel="stylesheet" href="ortak.css"/>
+</head>
+<body>
+  <header id="ortakTopBar"></header>
+  <div id="topWarnStrip"></div>
+
+  <main class="page-shell">
+    <section class="page-hero">
+      <div class="page-hero-kicker">&#9679; Mod 3 · Bağımsız ve Dürüst Doğrulama Karnesi</div>
+      <h1>Neyi Test Ettik, Ne Tuttu, Ne Tutmadı?</h1>
+      <p class="page-hero-lead">
+        Bu sayfa projenin tüm sınamalarını tek yerde toplar: başarısız çıkan ilk uydu denemesi, uydu yokken yazı-tura düzeyinde
+        kalan kör bölgeler ve Adıyaman saha sınamasındaki sapmalar dahil tüm sonuçlar kaynak dosyalarıyla birlikte açıktır.
+      </p>
+      <div class="page-cta-row">
+        <a class="page-btn page-btn--primary" href="onplan.html">1. İstanbul Ön Plan →</a>
+        <a class="page-btn" href="kriz.html">2. 6 Şubat Zaman Çizelgesi</a>
+        <a class="page-btn" href="simulator.html">4. Sarsıntı Simülatörü</a>
+        <a class="page-btn" href="index.html">← 5 dk Özet</a>
+      </div>
+    </section>
+
+    <!-- 1. Tek Bakışta Özet Karne Tablosu -->
+    <section class="page-section" aria-label="Özet doğrulama tablosu">
+      <div class="page-section-head">
+        <h2>1. Tek Bakışta Karne: Neyi Test Ettik / Ne Tuttu / Ne Tutmadı</h2>
+        <span class="ortak-src-tag">ozet_sonuclar.js · dogrulama_ozet.js · presets_and_backtest.js</span>
+      </div>
+      <div class="page-table-wrap" id="karneTableWrap"></div>
+    </section>
+
+    <!-- 2. G47 Uydu Görüntüsünden Hasar Kıyas Grafiği -->
+    <section class="page-section" aria-label="Uydu görüntüsünden hasar denemeleri">
+      <div class="page-section-head">
+        <h2>2. Uydu Görüntüsünden Yol ve Bina Hasarı Denemesi (G47)</h2>
+        <span class="ortak-src-tag" id="g47SrcTag">yigit/g47/outputs/g47_xview2_sonuc.json</span>
+      </div>
+      <div class="page-grid-2">
+        <div class="svg-box" id="g47ChartBox"></div>
+        <article class="story-card" id="g47NarrativeBox"></article>
+      </div>
+    </section>
+
+    <!-- 3. 6 Şubat 2023 Kör Testleri (Bina + Yol + Tahliye) -->
+    <section class="page-section" aria-label="6 Şubat kör testleri">
+      <div class="page-section-head">
+        <h2>3. 6 Şubat 2023 Kör Testleri (Copernicus EMSR648)</h2>
+        <span class="ortak-src-tag">stepE2_fifth_region_report.json · stepB2/B3 · stepC2</span>
+      </div>
+      <div class="page-grid-2">
+        <div>
+          <h3 style="font-size:13.5px;margin-bottom:8px;color:var(--cyan);">Bina Hasarı Sıralaması (Uydu Öncesi vs Uydu Sonrası)</h3>
+          <div class="page-table-wrap" id="subat6BinaWrap"></div>
+          <p id="subat6BinaNote" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45;"></p>
+        </div>
+        <div>
+          <h3 style="font-size:13.5px;margin-bottom:8px;color:var(--cyan);">Yol Kapanma Tahmini (Üst Sınır vs Uçtan Uca)</h3>
+          <div class="page-table-wrap" id="subat6YolWrap"></div>
+          <p id="subat6YolNote" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45;"></p>
+        </div>
+      </div>
+      <div style="margin-top:6px;">
+        <h3 style="font-size:13.5px;margin-bottom:8px;color:var(--cyan);">Tahliye Kamp Erişimi ve COW Hasar Ablasyonu</h3>
+        <div class="page-table-wrap" id="subat6TahliyeWrap"></div>
+        <p id="subat6TahliyeNote" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45;"></p>
+      </div>
+    </section>
+
+    <!-- 4. Adıyaman Deprem Öncesi Saha Sınaması & G41 Birleşik Bütçe -->
+    <section class="page-section" aria-label="Adıyaman saha sınaması ve birleşik bütçe">
+      <div class="page-section-head">
+        <h2>4. Adıyaman Mühürlü Saha Sınaması &amp; Birleşik Bütçe Dış-Örnek Kontrolü</h2>
+        <span class="ortak-src-tag">dogrulama.json · g41_ozet.json · g46b_ozet.json</span>
+      </div>
+      <div class="page-grid-2">
+        <article class="story-card" id="adiyamanCard"></article>
+        <article class="story-card" id="g41Card"></article>
+      </div>
+    </section>
+
+    <!-- 5. Simülatör 4 Tarihi Deprem Geri Testi -->
+    <section class="page-section" aria-label="Simülatör tarihi deprem geri testi">
+      <div class="page-section-head">
+        <h2>5. Sarsıntı Simülatörü Geri Testi (4 Tarihi Türkiye Depremi)</h2>
+        <span class="ortak-src-tag">outputs/stepSIM_backtest.json</span>
+      </div>
+      <div class="page-table-wrap" id="simBacktestWrap"></div>
+      <p style="font-size:11.5px;color:var(--muted);line-height:1.45;">
+        Simülatör medyan sarsıntısı resmi USGS ShakeMap kayıtlarıyla (<code>PGA ≥ 0,01 g</code>) karşılaştırılmıştır.
+        İzmir 2020'deki uzak-alan alüvyon havza büyütmesi (Bayraklı) tek-boyutlu Vs30 denklemiyle tam yakalanmaz.
+      </p>
+    </section>
+
+    <!-- 6. Sınırlar ve Kısa Sözlük -->
+    <section class="page-section" aria-label="Sınırlar ve terimler">
+      <div class="page-section-head">
+        <h2>6. Sınırlar ve Kısa Terim Sözlüğü</h2>
+        <span class="ortak-pill ortak-pill--warn">Açık Varsayımlar</span>
+      </div>
+      <div id="limitsContainer"></div>
+      <div id="glossaryContainer" style="margin-top:8px;"></div>
+    </section>
+  </main>
+
+  <script src="ortak.js"></script>
+  <script src="data/istanbul/ozet_sonuclar.js"></script>
+  <script src="data/istanbul/dogrulama_ozet.js"></script>
+  <script src="sim/presets_and_backtest.js"></script>
+  <script src="dogrulama.js"></script>
+</body>
+</html>

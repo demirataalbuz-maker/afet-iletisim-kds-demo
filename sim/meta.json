@@ -1,0 +1,54 @@
+{
+  "grid": {
+    "lon_min": 25.0,
+    "lon_max": 45.5,
+    "lat_min": 35.0,
+    "lat_max": 42.8,
+    "step_deg": 0.01,
+    "width": 2050,
+    "height": 780,
+    "vs30_min": 150.0,
+    "vs30_max": 1000.0,
+    "vs30_nodata_fallback": 760.0,
+    "pop_max_cell": 134025.26,
+    "pop_max_log1p": 11.80579106,
+    "pop_raw_total": 84339067.1,
+    "pop_decoded_total": 84351391.7,
+    "pop_decode_rel_err": 0.00015
+  },
+  "files": {
+    "faults_tr.geojson": {
+      "size_bytes": 143181,
+      "sha256": "10C99274AAF3773A3467AFEF01FD998B9CA7F49F120F698C6422B2752EA070C7"
+    },
+    "vs30_tr.png": {
+      "size_bytes": 904617,
+      "sha256": "C1F6CDC5C9054A59F1703783DE8EB9F75FD26511AEA0C80AC4938D454B06B0C4"
+    },
+    "pop_tr.png": {
+      "size_bytes": 280456,
+      "sha256": "49DCF3387315601C5CF15AE0F846DDFBD494F88F2D1A09879ABF309BBFAC3976"
+    },
+    "cells_tr.json": {
+      "size_bytes": 267997,
+      "sha256": "6E4D95ECD1DD32218851652660086409C090E2EDDBB0BCA947066E5DCD9238AD"
+    },
+    "places_tr.json": {
+      "size_bytes": 48426,
+      "sha256": "D76791A0CFC894EA4E281D1A1537F5D598F1EB4BF060A7131A99E56BFBFB24A0"
+    },
+    "turkey_outline.geojson": {
+      "size_bytes": 38434,
+      "sha256": "125C8140D7BADC97638F0C47344C3768AD64A7ECD79E6116D995B224C5F9355C"
+    }
+  },
+  "attributions": [
+    "GEM Global Active Faults Database (GAF-DB 2021, CC BY-SA 4.0)",
+    "USGS Global Vs30 Mosaic (Wald & Allen 2007 / Heath et al. 2020)",
+    "WorldPop 2020 Constrained UNadj Turkey (CC BY 4.0)",
+    "OpenStreetMap (© OpenStreetMap contributors, ODbL)",
+    "OpenCelliD (CC BY-SA 4.0, açık veri — eksik olabilir)",
+    "GeoNames (CC BY 4.0)",
+    "MapLibre GL JS (BSD-3-Clause)"
+  ]
+}

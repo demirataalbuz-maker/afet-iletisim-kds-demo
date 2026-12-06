@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Afet İletişim KDS · İstanbul Deprem Öncesi Şebeke Planı</title>
+  <link rel="stylesheet" href="vendor/leaflet.css"/>
+  <link rel="stylesheet" href="onplan.css"/>
+  <script src="vendor/leaflet.js"></script>
+  <script src="ortak.js"></script>
+  <script src="data/istanbul/manifest.js"></script>
+  <script src="data/istanbul/ozet_sonuclar.js"></script>
+  <script src="data/istanbul/dogrulama_ozet.js"></script>
+</head>
+<body>
+<header class="ortak-topbar">
+  <a class="ortak-brand" href="index.html" style="text-decoration:none;color:inherit;" title="5 dakikada proje özeti sayfasına dön">
+    <div class="ortak-pulse-dot" aria-hidden="true"></div>
+    <div>
+      <div class="ortak-brand-title">Afet İletişim KDS · İstanbul Ön Plan</div>
+      <span class="ortak-brand-sub">Deprem öncesi enerji yedeği ve mobil baz istasyonu (COW) karar destek sistemi · 4 pilot ilçe</span>
+    </div>
+  </a>
+
+  <nav class="ortak-mode-nav" aria-label="Site modları">
+    <a class="ortak-tab" href="index.html" title="5 dakikada proje özeti: sorun, fikir, ana sonuçlar ve sınırlar">
+      <span class="ortak-tab-num">0</span>
+      <span>Özet</span>
+    </a>
+    <a class="ortak-tab ortak-tab--active" href="onplan.html" aria-current="page" title="İstanbul 4 ilçe deprem öncesi COW ve enerji planı">
+      <span class="ortak-tab-num">1</span>
+      <span>Ön Plan</span>
+    </a>
+    <a class="ortak-tab" href="kriz.html" title="6 Şubat 2023 saat saat zaman çizelgesi (30 dk → 5. gün)">
+      <span class="ortak-tab-num">2</span>
+      <span>Deprem Anı</span>
+    </a>
+    <a class="ortak-tab" href="dogrulama.html" title="Neyi test ettik, ne tuttu, ne tutmadı: tam doğrulama karnesi">
+      <span class="ortak-tab-num">3</span>
+      <span>Doğrulama</span>
+    </a>
+    <a class="ortak-tab" href="simulator.html" title="Tarayıcıda sunucusuz deprem sarsıntı simülatörü ve İstanbul senaryo eşleştiricisi">
+      <span class="ortak-tab-num">4</span>
+      <span>Simülatör</span>
+    </a>
+  </nav>
+
+  <div class="top-controls">
+    <div class="ctrl-box">
+      <label for="districtSel">İlçe:</label>
+      <select id="districtSel">
+        <option value="bakirkoy">Bakırköy</option>
+        <option value="fatih">Fatih</option>
+        <option value="zeytinburnu">Zeytinburnu</option>
+        <option value="avcilar">Avcılar</option>
+      </select>
+    </div>
+    <div class="ctrl-box">
+      <label for="baseSel">Altlık:</label>
+      <select id="baseSel">
+        <option value="grid" selected>Çevrimdışı (Vektör / Izgara)</option>
+        <option value="osm" id="optBaseOsm">OSM Sokak Haritası (çevrimiçi)</option>
+      </select>
+    </div>
+    <button type="button" class="top-action-btn top-action-btn--demo" id="btnStartDemo" title="Video çekimine uygun tam ekran otomatik anlatım modu">
+      &#9654; Jüri Demosu
+    </button>
+    <button type="button" class="top-action-btn" id="btnExportCsv" title="Seçili ilçe ve senaryo için COW listesini CSV olarak indir">
+      &#11015; Plan CSV
+    </button>
+    <button type="button" class="top-action-btn" id="btnPrintPlan" title="Seçili ilçe ve senaryo için yazdırılabilir operasyonel plan aç">
+      &#128424; Yazdır / PDF
+    </button>
+  </div>
+</header>
+
+<div class="honesty-banner" role="note">
+  <span class="honesty-icon" aria-hidden="true">&#9888;&#65039;</span>
+  <div>
+    <b>Karar Destek Prototipi (İstanbul 4 İlçe).</b>
+    Gerçek operatör saha verisi yoktur; varsayılan baz istasyonları <b>SENTETİK</b>, bina hasarı İBB 2019 verisine kalibre <b>olasılık tahminidir</b>.
+    Yol kapanma tahmini 6 Şubat sınamasında sınırlı kalmıştır (&#954; &#8776; 0,2&#8211;0,3); iletim/backhaul ağı model dışıdır.
+  </div>
+</div>
+
+<div class="workspace">
+  <div class="map-wrap">
+    <div id="map" aria-label="İstanbul Ön Plan Haritası"></div>
+
+    <div class="map-overlay map-controls" id="mapControls">
+      <div class="mc-head">
+        <span>Harita Denetimleri</span>
+        <button type="button" class="btn-mini" id="btnToggleControls" title="Paneli daralt/genişlet">&#9662;</button>
+      </div>
+      <div class="mc-body" id="mcBody">
+        <div class="mc-group">
+          <div class="mc-label">Senaryo filtresi</div>
+          <div class="seg-btns" role="group" aria-label="Senaryo filtresi">
+            <button type="button" class="seg-btn active" data-scen="all">Tüm 55 Senaryo</button>
+            <button type="button" class="seg-btn" data-scen="m76">Yalnız M7,6</button>
+          </div>
+          <div class="mc-hint" id="scenBadge">55 senaryo (M6,8&#8211;7,6)</div>
+        </div>
+
+        <div class="mc-group">
+          <div class="mc-label-row">
+            <label for="cowSlider">Araç sayısı (COW): <b id="cowCountVal" class="tabular-nums">10</b></label>
+            <span class="mc-sub">N = 1&#8211;10</span>
+          </div>
+          <input type="range" id="cowSlider" min="1" max="10" step="1" value="10"/>
+        </div>
+
+        <div class="mc-group">
+          <div class="mc-label">Katmanlar</div>
+          <label class="chk-row">
+            <input type="checkbox" id="chkPlanSebeke" checked/>
+            <span>Ana Plan: Şebeke Kaybına Göre (<code>plan_sebeke</code>)</span>
+          </label>
+          <label class="chk-row">
+            <input type="checkbox" id="chkPlanKapsama"/>
+            <span>İkincil Plan: Yalnız Kapsama (<code>plan</code> / ip07)</span>
+          </label>
+          <label class="chk-row">
+            <input type="checkbox" id="chkYol" checked/>
+            <span>Yollar (kapanma olasılığı) <small id="yolStatus"></small></span>
+          </label>
+          <label class="chk-row">
+            <input type="checkbox" id="chkMahalle" checked/>
+            <span>Mahalleler (İBB 2019 ağır hasar oranı)</span>
+          </label>
+          <label class="chk-row">
+            <input type="checkbox" id="chkAday"/>
+            <span>COW Aday Alanları (<code>aday</code>)</span>
+          </label>
+          <label class="chk-row">
+            <input type="checkbox" id="chkBina"/>
+            <span id="lblBina">Binalar (yıkılma olasılığı) <small id="binaStatus"></small></span>
+          </label>
+          <label class="chk-row" id="rowSahaEnerji">
+            <input type="checkbox" id="chkSahaEnerji" disabled/>
+            <span id="lblSahaEnerji">Saha Enerji (SENTETİK) <small id="sahaEnerjiNote"></small></span>
+          </label>
+          <label class="chk-row">
+            <input type="checkbox" id="chkIlkSokaklar"/>
+            <span>İlk Açılacak Sokaklar (G8 ön plan) <small id="sokakStatus"></small></span>
+          </label>
+        </div>
+
+        <div class="mc-group mc-subbox" id="sokakKmBox">
+          <div class="mc-label-row">
+            <label for="sokakKmSlider">İlk açılacak temizlik: <b id="sokakKmVal" class="tabular-nums">2,00 km</b></label>
+            <span class="mc-sub tabular-nums" id="sokakActiveCount">0,25&#8211;20 km</span>
+          </div>
+          <input type="range" id="sokakKmSlider" min="0.25" max="20" step="0.25" value="2"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="map-overlay map-legend" id="mapLegend">
+      <div class="leg-title">Gösterge</div>
+      <div class="leg-row"><span class="leg-line" style="background:#22c55e"></span> Yol p_kapalı &lt; %5</div>
+      <div class="leg-row"><span class="leg-line" style="background:#eab308"></span> %5 &#8211; %15</div>
+      <div class="leg-row"><span class="leg-line" style="background:#f97316"></span> %15 &#8211; %35</div>
+      <div class="leg-row"><span class="leg-line" style="background:#ef4444"></span> &#8805; %35</div>
+      <div class="leg-row"><span class="leg-dot" style="background:#22d3ee;border:2px solid #fde047"></span> Ana Plan (<code>plan_sebeke</code>)</div>
+      <div class="leg-row"><span class="leg-dot" style="background:#c084fc;border:2px solid #f5d0fe"></span> İkincil Plan (<code>plan</code>)</div>
+      <div class="leg-row"><span class="leg-line" style="background:#38bdf8;height:4px"></span> Rota &middot; <span style="color:#fde047">- -</span> Yedek</div>
+      <div class="leg-row"><span class="leg-line" style="background:#f43f5e;height:3.5px"></span> G8 İlk %20 &middot; <span class="leg-line" style="background:#d946ef;height:3px"></span> %20&#8211;50</div>
+      <div class="leg-row"><span class="leg-line" style="background:#a855f7;height:2.5px"></span> G8 %50&#8211;80 &middot; <span class="leg-line" style="background:#38bdf8;height:2px"></span> %80&#8211;100</div>
+    </div>
+
+    <!-- G13: Tam ekran Jüri Demosu (sabit hızda otomatik anlatım) -->
+    <div id="demoTopBar" class="demo-topbar demo-hidden" role="toolbar" aria-label="Jüri demosu denetimleri">
+      <div class="demo-top-left">
+        <span class="demo-live-dot" aria-hidden="true"></span>
+        <span class="demo-badge" id="demoDistrictBadge">Bakırköy · GBA k=0,75</span>
+        <div class="demo-step-pills" id="demoStepPills"></div>
+      </div>
+      <div class="demo-top-right">
+        <button type="button" class="demo-btn" id="btnDemoPrev" title="Önceki adım (Sol ok)">&#9664;</button>
+        <button type="button" class="demo-btn demo-btn--primary" id="btnDemoPlayPause" title="Oynat / Duraklat (Boşluk)">&#10074;&#10074; Duraklat</button>
+        <button type="button" class="demo-btn" id="btnDemoNext" title="Sonraki adım (Sağ ok)">&#9654;</button>
+        <label class="demo-speed-lbl" for="demoSpeedSel">Hız:</label>
+        <select id="demoSpeedSel" class="demo-speed-sel" aria-label="Adım süresi">
+          <option value="6000">6 sn/adım</option>
+          <option value="8000" selected>8 sn/adım</option>
+          <option value="10000">10 sn/adım</option>
+          <option value="12000">12 sn/adım</option>
+        </select>
+        <button type="button" class="demo-btn" id="btnDemoFullscreen" title="Tarayıcı tam ekranını aç/kapat (F)">&#x26F6; Tam Ekran</button>
+        <button type="button" class="demo-btn demo-btn--exit" id="btnDemoExit" title="Demodan çık (Esc)">&#10005; Çıkış</button>
+      </div>
+      <div class="demo-progress-track" id="demoProgressTrack">
+        <div class="demo-progress-fill" id="demoProgressFill"></div>
+      </div>
+    </div>
+
+    <section id="demoCaptionCard" class="demo-caption-card demo-hidden" role="region" aria-live="polite" aria-label="Jüri demosu anlatım kartı">
+      <div class="demo-cap-head">
+        <span class="demo-step-tag" id="demoStepTag">ADIM 1 / 5</span>
+        <span class="demo-src-tag" id="demoSourceTag">Senaryo Özeti</span>
+      </div>
+      <h2 id="demoStepTitle" class="demo-cap-title">Deprem senaryosu</h2>
+      <p id="demoStepText" class="demo-cap-text"></p>
+      <div class="demo-kpis" id="demoStepKpis"></div>
+      <div class="demo-cap-foot">
+        <span class="demo-honesty-note">SENTETİK sahalar · olasılık tahmini · GBA k=0,75 (gerçek operatör saha verisi değildir)</span>
+        <div class="demo-final-actions" id="demoFinalActions" style="display:none;">
+          <button type="button" class="demo-btn" id="btnDemoCsv">&#11015; Plan CSV</button>
+          <button type="button" class="demo-btn" id="btnDemoPrint">&#128424; Yazdırılabilir Plan</button>
+          <button type="button" class="demo-btn demo-btn--primary" id="btnDemoReplay">&#8635; Başa Sar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside id="sidebar">
+    <div id="loadingBanner" class="status-pill" style="display:none;">İlçe verisi yükleniyor...</div>
+    <div id="matchedScenarioBanner" class="matched-scen-banner" style="display:none;"></div>
+
+    <!-- Card 1: Selected Point / Route & Backups -->
+    <section class="panel-card" id="inspectorCard">
+      <div class="card-head">
+        <h3>Seçili Nokta / Erişim ve Alternatif Konumlar</h3>
+        <span class="src-tag" id="srcInspector">Ana Plan · Alternatif Konumlar</span>
+      </div>
+      <div id="inspectorBody" class="inspector-empty">
+        Haritadan bir COW plan noktasına tıklayın. İkincil plandaki noktalarda ön-hesaplı erişim rotası ve 2 alternatif konum haritada vurgulanır.
+      </div>
+      <div class="quick-plan-strip" id="quickPlanStrip"></div>
+      <div class="plan-export-bar">
+        <button type="button" class="export-btn" id="btnCardExportCsv" title="Seçili ilçe ve aktif COW sayısı için CSV indir">&#11015; COW Listesi CSV İndir</button>
+        <button type="button" class="export-btn export-btn--print" id="btnCardPrintPlan" title="Operasyonel plan sayfasını yazdır veya PDF kaydet">&#128424; Yazdırılabilir Plan / PDF</button>
+        <button type="button" class="export-btn" id="btnExportSokakCsv" title="İlk açılacak sokaklar listesini (ilk X km) CSV olarak indir">&#11015; İlk Sokaklar CSV</button>
+        <span class="export-tag">SENTETİK · tahmin</span>
+      </div>
+    </section>
+
+    <!-- Card 2: Main Finding -->
+    <section class="panel-card" id="ip14Card">
+      <div class="card-head">
+        <h3>Ana Bulgu: Şebeke Kaybını Bilen COW vs Nüfus Odaklı</h3>
+        <span class="src-tag" id="srcIp14">7 Elektrik Koşulu · 4 İlçe</span>
+      </div>
+      <div class="inline-ctrl">
+        <label for="ip14EnergySel">Elektrik kaybı:</label>
+        <select id="ip14EnergySel">
+          <option value="enerji0.0_r1000">0 (yalnız çatı yıkımı)</option>
+          <option value="enerji0.1_r1000">0,1 (%10 kesinti [VARSAYIM])</option>
+          <option value="enerji0.275_r1000" selected>0,275 (%27,5 · 6 Şubat gözlemi [VARSAYIM])</option>
+          <option value="enerji0.5_r1000">0,5 (%50 kesinti [VARSAYIM])</option>
+          <option value="enerji0.75_r1000">0,75 (%75 kesinti [VARSAYIM])</option>
+          <option value="enerjihazus_essm_ankrajli_r1000">Hazus ankrajlı TM (sarsıntıya bağlı)</option>
+          <option value="enerjihazus_r1000">Hazus ankrajsız TM (sarsıntıya bağlı)</option>
+        </select>
+      </div>
+      <div class="inline-ctrl">
+        <label for="ip14ModeSel">Yarıçap ve enerji:</label>
+        <select id="ip14ModeSel">
+          <option value="enerji0.275_r1000" selected>r = 1 km, p_enerji = 0,275 [VARSAYIM]</option>
+          <option value="enerji0.0_r1000">r = 1 km, p_enerji = 0</option>
+          <option value="enerji0.275_r600">r = 600 m, p_enerji = 0,275 [VARSAYIM]</option>
+          <option value="enerji0.0_r600">r = 600 m, p_enerji = 0</option>
+        </select>
+      </div>
+      <div id="ip14ConditionBadge" class="condition-badge"></div>
+      <div class="kpi-row" id="ip14Kpis"></div>
+      <div class="table-caption">Planın görmediği senaryolarda (dış örnek karşılanan kayıp payı)</div>
+      <div class="table-scroll" id="ip14TableWrap"></div>
+      <div class="table-caption" style="margin-top:6px;">4 İlçe Karşılaştırması (seçili elektrik kaybı koşuluyla, 10 COW · 1 km · VARSAYIM 8.000)</div>
+      <div class="table-scroll" id="ip14FourDistrictWrap"></div>
+      <div class="card-note" id="ip14EnergyNote"></div>
+    </section>
+
+    <!-- Hoca Gösterimi Kart 1: Kaç COW ve Hangi Karışım? (G38 + G41) -->
+    <section class="panel-card" id="hocaKacCowCard">
+      <div class="card-head">
+        <h3>Kaç COW Gerekir ve Hangi Karışım?</h3>
+        <span class="src-tag" id="srcHocaKacCow">g38_ozet.csv</span>
+      </div>
+      <div id="hocaKacCowBody"></div>
+    </section>
+
+    <!-- Hoca Gösterimi Kart 2: Yılda Ne Kazandırır? (G44) -->
+    <section class="panel-card" id="hocaYillikFaydaCard">
+      <div class="card-head">
+        <h3>Yılda Ne Kazandırır? (Beklenen Yıllık Fayda)</h3>
+        <span class="src-tag" id="srcHocaYillik">g44_sonuc.json</span>
+      </div>
+      <div id="hocaYillikFaydaBody"></div>
+    </section>
+
+    <!-- Hoca Gösterimi Kart 3: Kötü Depreme de Hazır Sağlam Plan (G46) -->
+    <section class="panel-card" id="hocaSaglamPlanCard">
+      <div class="card-head">
+        <h3>Kötü Depreme de Hazır (Sağlam) Plan</h3>
+        <span class="src-tag" id="srcHocaSaglam">g46_ozet.json</span>
+      </div>
+      <div id="hocaSaglamPlanBody"></div>
+    </section>
+
+    <!-- Card 2b: Live Engine (ip14 in browser) -->
+    <details class="panel-card panel-accordion" id="liveEngineCard">
+      <summary class="card-head card-summary">
+        <h3>Ayrıntı: Canlı Plan Motoru (Parametreleri Değiştir)</h3>
+        <span class="src-tag">55 Senaryo × 4 (220 gerçekleşme)</span>
+      </summary>
+      <div class="card-acc-body">
+        <div class="card-note" style="margin-top:0;margin-bottom:6px;">
+          Parametreleri değiştirip COW seçimini batı/doğu dış örnek sınamasıyla tarayıcıda sunucusuz yeniden çalıştırın. Konumlar ve talep <b>SENTETİK / VARSAYIM</b> modelidir.
+        </div>
+        <div class="live-grid">
+          <div class="live-field">
+            <label for="liveCowN">COW sayısı: <b id="liveCowNVal" class="tabular-nums">10</b></label>
+            <input type="range" id="liveCowN" min="1" max="20" step="1" value="10"/>
+          </div>
+          <div class="live-field">
+            <label for="liveCapSel">COW kapasitesi [VARSAYIM]:</label>
+            <select id="liveCapSel">
+              <option value="8000">8.000 kişi (büyük COLT üst uç)</option>
+              <option value="3500" selected>3.500 kişi (römork/COLT orta bant)</option>
+              <option value="1700">1.700 kişi (römork alt uç)</option>
+            </select>
+          </div>
+          <div class="live-field">
+            <label for="liveRadiusSel">Erişim yarıçapı:</label>
+            <select id="liveRadiusSel">
+              <option value="1000" selected>1,0 km (800 MHz dış mekân)</option>
+              <option value="600">0,6 km (yoğun kent / 2600 MHz)</option>
+            </select>
+          </div>
+          <div class="live-field">
+            <label for="liveEnergySel">Elektrik kaybı:</label>
+            <select id="liveEnergySel">
+              <option value="0">0 (yalnız çatı yıkımı)</option>
+              <option value="0.1">0,1 (%10 [VARSAYIM])</option>
+              <option value="0.275" selected>0,275 (%27,5 [VARSAYIM])</option>
+              <option value="0.5">0,5 (%50 [VARSAYIM])</option>
+              <option value="0.75">0,75 (%75 [VARSAYIM])</option>
+              <option value="hazus_essm_ankrajli">Hazus ankrajlı TM</option>
+              <option value="hazus">Hazus ankrajsız TM</option>
+            </select>
+          </div>
+        </div>
+        <label class="chk-row" style="margin:4px 0 6px 0;">
+          <input type="checkbox" id="liveExcludeCemetery" checked/>
+          <span>Mezarlık alanlarını (OSM cemetery) aday havuzundan hariç tut</span>
+        </label>
+        <div class="live-actions">
+          <button type="button" class="demo-btn demo-btn--primary" id="btnRunLiveIp14">&#9881; Tarayıcıda Yeniden Hesapla</button>
+          <label class="chk-row" style="margin:0;">
+            <input type="checkbox" id="chkLivePlanLayer" checked/>
+            <span>Canlı noktaları haritada göster</span>
+          </label>
+          <button type="button" class="q-btn" id="btnExportLiveCsv" disabled>&#11015; Canlı Plan CSV</button>
+        </div>
+        <div class="card-note" id="liveIp14Status">Henüz çalıştırılmadı; ilk tıklamada ilgili ilçenin yerel hesap paketi (1,0–2,5 MB) yüklenir.</div>
+        <div id="liveIp14Result"></div>
+      </div>
+    </details>
+
+    <!-- Card 2c: Operator Mode (ip27 CSV upload in browser) -->
+    <details class="panel-card panel-accordion" id="operatorCard">
+      <summary class="card-head card-summary">
+        <h3>Ayrıntı: Kendi Baz İstasyonu Listeni Yükle (CSV)</h3>
+        <span class="src-tag">72 Saat · Sıfır Sunucu</span>
+      </summary>
+      <div class="card-acc-body">
+        <div class="card-note" style="margin-top:0;margin-bottom:6px;">
+          Kendi saha listenizi CSV (<code>saha_id,enlem,boylam,jenerator,aku_saat</code>) olarak yükleyin; <b>tarayıcıda yerel işlenir, dışarı gönderilmez</b>. Örnek CSV <b>SENTETİK</b> sahalardan üretilir, gerçek operatör saha verisi değildir.
+        </div>
+        <div class="live-grid">
+          <div class="live-field" style="grid-column:1 / -1;">
+            <label for="opCsvFile">Saha CSV dosyası:</label>
+            <input type="file" id="opCsvFile" accept=".csv,text/csv"/>
+          </div>
+          <div class="live-field">
+            <label for="opElecMode">Hazus TM elektrik kesintisi [VARSAYIM]:</label>
+            <select id="opElecMode">
+              <option value="elektrik_pga_essm_ankrajsiz_tm" selected>Ankrajsız TM · TM gruplu (üst sınır)</option>
+              <option value="elektrik_pga_essm_ankrajsiz_bagimsiz">Ankrajsız TM · bağımsız (alt sınır)</option>
+              <option value="elektrik_pga_essm_ankrajli_tm">Ankrajlı TM · TM gruplu (üst sınır)</option>
+              <option value="elektrik_pga_essm_ankrajli_bagimsiz">Ankrajlı TM · bağımsız (alt sınır)</option>
+            </select>
+          </div>
+          <div class="live-field">
+            <label for="opGenN">Önerilecek yeni jeneratör sayısı (N):</label>
+            <input type="range" id="opGenN" min="1" max="40" step="1" value="10"/>
+            <span class="mc-sub">N = <b id="opGenNVal" class="tabular-nums">10</b> saha</span>
+          </div>
+        </div>
+        <div class="live-actions">
+          <button type="button" class="demo-btn demo-btn--primary" id="btnRunOperator">&#9889; 72 sa Hizmet &amp; Sıralama Hesapla</button>
+          <button type="button" class="q-btn" id="btnRunSampleOperator">&#9654; Örnek SENTETİK Sahalarla Dene</button>
+          <button type="button" class="q-btn" id="btnDownloadSampleCsv">&#11015; Örnek SENTETİK CSV</button>
+          <button type="button" class="q-btn" id="btnExportOpCsv" disabled>&#11015; Jeneratör Öncelik CSV</button>
+        </div>
+        <label class="chk-row">
+          <input type="checkbox" id="chkOpSitesLayer" checked/>
+          <span>Haritada operatör sahalarını göster (yeşil=jeneratörlü, sarı=öncelikli ilk N)</span>
+        </label>
+        <div class="card-note" id="opStatus">Hazır: kendi CSV dosyanızı seçin veya örnek SENTETİK sahalarla deneyin.</div>
+        <div id="opResultBox"></div>
+      </div>
+    </details>
+
+    <!-- Card 3: How Many COWs? -->
+    <details class="panel-card panel-accordion" id="kacCowCard">
+      <summary class="card-head card-summary">
+        <h3>Kaç COW Yeter?</h3>
+        <span class="src-tag">N = 1–10 Kapsama Eğrisi</span>
+      </summary>
+      <div class="card-acc-body">
+        <div id="kacCowChart" class="chart-wrap"></div>
+        <div class="card-note" id="kacCowNote"></div>
+      </div>
+    </details>
+
+    <!-- Card 4: Power Outage & Energy Backup -->
+    <details class="panel-card panel-accordion" id="ip27Card">
+      <summary class="card-head card-summary">
+        <h3>Elektrik Kesintisi ve Enerji Yedeği</h3>
+        <span class="src-tag" id="srcIp27">72 Saatlik Enerji Analizi</span>
+      </summary>
+      <div class="card-acc-body">
+        <div class="inline-ctrl">
+          <label for="ip27CapSel">COW kapasitesi [VARSAYIM]:</label>
+          <select id="ip27CapSel">
+            <option value="kap1000" selected>1.000 kişi (küçük COW)</option>
+            <option value="kap3500">3.500 kişi (büyük COW)</option>
+          </select>
+        </div>
+        <div id="ip27Body"></div>
+      </div>
+    </details>
+
+    <!-- Card 4b: Street Clearing Pre-Plan -->
+    <details class="panel-card panel-accordion" id="g8SokakCard">
+      <summary class="card-head card-summary">
+        <h3>İlk Açılacak Sokaklar (Enkaz Kaldırma Ön Planı)</h3>
+        <span class="src-tag">Belediye / AKOM Çıktısı</span>
+      </summary>
+      <div class="card-acc-body">
+        <div class="sokak-presets">
+          <span class="mc-sub">Hızlı X km:</span>
+          <button type="button" class="q-btn" data-sokak-km="0.5">0,5 km</button>
+          <button type="button" class="q-btn" data-sokak-km="1">1 km</button>
+          <button type="button" class="q-btn" data-sokak-km="2">2 km</button>
+          <button type="button" class="q-btn" data-sokak-km="5">5 km</button>
+          <button type="button" class="q-btn" data-sokak-km="10">10 km</button>
+          <button type="button" class="q-btn" data-sokak-km="20">20 km</button>
+        </div>
+        <div id="g8SokakBody"></div>
+      </div>
+    </details>
+
+    <!-- Card 5: Secondary Coverage Comparison -->
+    <details class="panel-card panel-accordion" id="karsilastirmaCard">
+      <summary class="card-head card-summary">
+        <h3>Ayrıntı: Kapasite Sınırı Olmadan Kapsama Kıyası</h3>
+        <span class="src-tag">Batı / Doğu Dış Örnek</span>
+      </summary>
+      <div class="card-acc-body">
+        <div class="table-caption">Planın görmediği senaryolarda (batı/doğu bölmesi, kapasite sınırı olmadan)</div>
+        <div id="karsilastirmaTableWrap"></div>
+        <div class="card-note">
+          GBA bina yükseklikleriyle dayanıklı ve saf kapsama farkı küçüldü; ana fark yukarıdaki şebeke kaybı tablosundadır.
+        </div>
+      </div>
+    </details>
+
+    <!-- Card 6: Verification -->
+    <details class="panel-card panel-accordion" id="dogrulamaCard">
+      <summary class="card-head card-summary">
+        <h3>Doğrulama Özeti: 6 Şubat Adıyaman Sınaması</h3>
+        <span class="src-tag">Copernicus EMSR648</span>
+      </summary>
+      <div class="card-acc-body">
+        <div id="dogrulamaBody"></div>
+        <div style="margin-top:8px;">
+          <a class="dogrulama-link-btn" href="dogrulama.html">Tüm Doğrulama Karnesini Aç (G47 Uydu + 6 Şubat Kör Testler) →</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- Card 7: Scenarios Summary -->
+    <details class="panel-card panel-accordion" id="senaryoCard">
+      <summary class="card-head card-summary">
+        <h3>Ayrıntı: 55 Marmara Senaryosu Özeti</h3>
+        <span class="src-tag">55 Marmara Senaryosu</span>
+      </summary>
+      <div class="card-acc-body">
+        <div id="senaryoBody"></div>
+      </div>
+    </details>
+
+    <!-- Sınırlar ve Kısa Terim Sözlüğü (Hoca Gösterimi) -->
+    <details class="panel-card panel-accordion" id="hocaLimitsCard">
+      <summary class="card-head card-summary">
+        <h3>Sınırlarımız ve Varsayımlar</h3>
+        <span class="src-tag">Dürüst Raporlama</span>
+      </summary>
+      <div class="card-acc-body">
+        <div id="hocaLimitsBody"></div>
+      </div>
+    </details>
+
+    <details class="panel-card panel-accordion" id="hocaSozlukCard">
+      <summary class="card-head card-summary">
+        <h3>Kısa Terim Sözlüğü (7 Kavram)</h3>
+        <span class="src-tag">COW · AUC · Kişi-Saat</span>
+      </summary>
+      <div class="card-acc-body">
+        <div id="hocaSozlukBody"></div>
+      </div>
+    </details>
+  </aside>
+</div>
+
+<div id="printFallbackModal" class="print-fallback-modal" hidden>
+  <div class="print-fallback-toolbar no-print">
+    <button type="button" class="demo-btn demo-btn--primary" id="btnFallbackDoPrint">&#128424; Yazdır / PDF Kaydet</button>
+    <button type="button" class="demo-btn demo-btn--exit" id="btnFallbackClose">&#10005; Kapat</button>
+  </div>
+  <div id="printFallbackBody"></div>
+</div>
+
+<script src="onplan.js"></script>
+<script src="sim/motor_codec.js"></script>
+<script src="sim/ip14_engine.js"></script>
+<script src="sim/ip27_engine.js"></script>
+<script src="onplan_tools.js"></script>
+<script src="onplan_hoca.js"></script>
+</body>
+</html>
