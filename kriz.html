@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="utf-8"/>
@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Afet İletişim KDS — Deprem Anı Zaman Çizelgesi (6 Şubat 2023)</title>
   <link rel="stylesheet" href="vendor/leaflet.css"/>
+  <link rel="stylesheet" href="ortak.css"/>
   <script src="vendor/leaflet.js"></script>
+  <script src="ortak.js"></script>
   <script src="data/regions.js"></script>
   <style>
     :root {
@@ -30,17 +32,13 @@
       background: var(--bg); color: var(--text);
       height: 100vh; display: flex; flex-direction: column; overflow: hidden;
     }
-    header {
-      background: linear-gradient(90deg, #091224 0%, #132342 100%);
+    .kriz-toolbar {
+      background: #0b1426;
       border-bottom: 1px solid var(--border);
-      padding: 7px 14px; display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; flex-wrap: wrap; z-index: 1200;
+      padding: 6px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; z-index: 1200; flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 9px; }
-    .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); flex-shrink: 0; }
-    .brand h1 { font-size: 14.5px; font-weight: 800; line-height: 1.2; }
-    .brand small { display: block; font-size: 10.5px; color: var(--muted); }
-    .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; }
     .ctrl-box {
       display: flex; align-items: center; gap: 6px;
       background: rgba(15,23,42,0.92); border: 1px solid var(--border);
@@ -223,6 +221,16 @@
       border-radius: 7px; padding: 8px 10px; font-size: 12.2px; line-height: 1.4; cursor: pointer;
     }
     .cow-simple:hover { background: #162440; }
+    .cem-warn-badge {
+      display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 5px;
+      background: rgba(245, 158, 11, 0.20); border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a; font-size: 10.2px; font-weight: 700; line-height: 1.3;
+    }
+    .static-note-box {
+      margin-top: 6px; padding: 5px 7px; border-radius: 5px;
+      background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5e1; font-size: 10.8px; line-height: 1.35;
+    }
     .expert-toggle {
       background: transparent; color: var(--muted); border: 1px dashed #3b4f6b; border-radius: 8px;
       padding: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -233,24 +241,32 @@
     @media (max-width: 900px) {
       body { height: auto; min-height: 100vh; overflow: auto; }
       .workspace { flex-direction: column; }
-      #map { height: 55vh; flex: none; order: 1; }
+      #map { height: 55vh; min-height: 360px; flex: none; order: 1; }
       aside { width: 100%; max-width: none; order: 2; overflow: visible; border-right: none; border-top: 1px solid var(--border); }
-      header { padding: 7px 9px; }
-      .brand small { display: none; }
+      .kriz-toolbar { padding: 7px 9px; }
       .top-controls { width: 100%; }
       .ctrl-box { flex-wrap: wrap; }
     }
   </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <div class="pulse-dot"></div>
+<header id="ortakTopBar" class="ortak-topbar">
+  <a class="ortak-brand ortak-brand-link" href="index.html">
+    <div class="ortak-pulse-dot" aria-hidden="true"></div>
     <div>
-      <h1>Afet İletişim KDS — "Deprem Anı" Zaman Çizelgesi</h1>
-      <small>6 Şubat 2023 · Her saatte yalnızca o ana kadar yayımlanmış veriyle (ilk 48 sa: FBS-B #2)</small>
+      <div class="ortak-brand-title">Afet İletişim KDS · Deprem Öncesi Şebeke Dayanıklılık Planı</div>
+      <span class="ortak-brand-sub">6 Şubat 2023 · Her saatte yalnızca o ana kadar yayımlanmış veriyle</span>
     </div>
-  </div>
+  </a>
+  <nav class="ortak-mode-nav" aria-label="Site modları">
+    <a class="ortak-tab" href="index.html">0 Özet</a>
+    <a class="ortak-tab" href="onplan.html">1 Ön Plan</a>
+    <a class="ortak-tab ortak-tab--active" href="kriz.html" aria-current="page">2 Deprem Anı</a>
+    <a class="ortak-tab" href="dogrulama.html">3 Doğrulama</a>
+    <a class="ortak-tab" href="simulator.html">4 Simülatör</a>
+  </nav>
+</header>
+<div class="kriz-toolbar" role="region" aria-label="6 Şubat 2023 bölge ve zaman çizelgesi kontrolleri">
   <div class="top-controls">
     <div class="ctrl-box">
       <label for="regionSel">1. Bölge:</label>
@@ -259,11 +275,11 @@
     <div class="ctrl-box">
       <label>2. Zaman (o saatteki veri):</label>
       <div class="stage-group" id="stageBtns">
-        <button class="stage-btn" data-stage="t0_5h" title="T+0,5 sa: ShakeMap v2 + FBS-B Deneme #2 (radar/optik yok)">30 dk<small>FBS-B #2</small></button>
-        <button class="stage-btn" data-stage="t3h" title="T+3 sa: ShakeMap v4 + FBS-B Deneme #2 (9 fay kolu, radar/optik yok)">3 sa<small>FBS-B #2</small></button>
-        <button class="stage-btn active" data-stage="t6h" title="T+6 sa: ShakeMap v5 + FBS-B Deneme #2 (Antakya kolu zincirde, radar/optik yok)">6 sa<small>FBS-B #2</small></button>
-        <button class="stage-btn" data-stage="t24h" title="T+24 sa: ShakeMap v5+v5 + FBS-B Deneme #2 (radar/optik yok)">1. gün<small>FBS-B #2</small></button>
-        <button class="stage-btn" data-stage="t48h" title="T+48 sa: ShakeMap v6+v6 + FBS-B Deneme #2 (radar henüz yok: T+107,8 sa)">2. gün<small>FBS-B #2</small></button>
+        <button class="stage-btn" data-stage="t0_5h" title="T+0,5 sa: ShakeMap v2 + hızlı fay tahmini (radar/optik yok)">30 dk<small>Hızlı fay</small></button>
+        <button class="stage-btn" data-stage="t3h" title="T+3 sa: ShakeMap v4 + hızlı fay tahmini (9 fay kolu, radar/optik yok)">3 sa<small>Hızlı fay</small></button>
+        <button class="stage-btn active" data-stage="t6h" title="T+6 sa: ShakeMap v5 + hızlı fay tahmini (Antakya kolu zincirde, radar/optik yok)">6 sa<small>Hızlı fay</small></button>
+        <button class="stage-btn" data-stage="t24h" title="T+24 sa: ShakeMap v5+v5 + hızlı fay tahmini (radar/optik yok)">1. gün<small>SM v5</small></button>
+        <button class="stage-btn" data-stage="t48h" title="T+48 sa: ShakeMap v6+v6 + hızlı fay tahmini (radar henüz yok: T+107,8 sa)">2. gün<small>SM v6</small></button>
         <button class="stage-btn" data-stage="t72h" title="T+72 sa: ShakeMap v7 (348 ist.) + v6; radar yok; optik yalnızca İslahiye">3. gün<small>SM v7</small></button>
         <button class="stage-btn" data-stage="t120h" title="T+120 sa: ShakeMap v10+v8 + Sentinel-1 v0.9 (T+107,8 sa) + erken Maxar optik">5. gün<small>v10+S1+Opt</small></button>
       </div>
@@ -281,17 +297,13 @@
       <select id="baseSel">
         <option value="grid" selected>Çevrimdışı (Vektör / Izgara)</option>
         <option value="street" id="optBaseStreet">OSM Sokak haritası (çevrimiçi)</option>
-        <option value="post" id="optBasePost" disabled>Uydu fotoğrafı — sonra (lisans gereği çevrimdışı sürümde)</option>
-        <option value="pre" disabled>Uydu fotoğrafı — önce (lisans gereği çevrimdışı sürümde)</option>
+        <option value="post" id="optBasePost">Uydu fotoğrafı (depremden sonra)</option>
+        <option value="pre" id="optBasePre">Uydu fotoğrafı (depremden önce)</option>
       </select>
     </div>
-    <a class="nav-link" href="index.html" title="5 dakikada proje özeti (Giriş)">← 5 dk Özet</a>
-    <a class="nav-link" href="onplan.html" title="İstanbul 4 ilçe deprem öncesi şebeke dayanıklılık planı (Mod 1)">1. Ön Plan</a>
-    <a class="nav-link" href="dogrulama.html" title="Tüm testlerin dürüst karnesi (Mod 3)">3. Doğrulama</a>
-    <a class="nav-link" href="simulator.html" title="Tarayıcıda sunucusuz deprem simülatörü (Mod 4)">4. Simülatör</a>
     <a class="nav-link" href="onplan.html?demo=1" title="Tam ekran otomatik jüri anlatımı">&#9654; Sunum</a>
   </div>
-</header>
+</div>
 
 <div class="workspace">
   <aside>
@@ -389,8 +401,8 @@
       </div>
 
       <div class="kpi-row">
-        <div class="kpi"><div class="v" id="kpiAuc">—</div><div class="l">Blok Sıralama AUC<br/><span id="kpiAucCi" style="font-size:9.5px;">500m Blok %95 GA</span></div></div>
-        <div class="kpi"><div class="v" id="kpiHole">—</div><div class="l">Kapsama Boşluğu (D3)<br/><span id="kpiHoleSub" style="font-size:9.5px;">20 Yerleşim Ort.</span></div></div>
+        <div class="kpi"><div class="v" id="kpiAuc">—</div><div class="l">Blok Sıralama AUC<br/><span id="kpiAucCi" style="font-size:9.5px;">500 m Blok %95 GA</span></div></div>
+        <div class="kpi"><div class="v" id="kpiHole">—</div><div class="l">Kapsama Boşluğu (Sentetik)<br/><span id="kpiHoleSub" style="font-size:9.5px;">20 Yerleşim Ort.</span></div></div>
         <div class="kpi"><div class="v" id="kpiCamp">—</div><div class="l">Engelsiz Kamp Erişimi<br/><span id="kpiCampCi" style="font-size:9.5px;">Tahliye Erişimi</span></div></div>
       </div>
 
@@ -398,15 +410,15 @@
         <h3><span>Belirsizlik & Olasılık Skalası</span><span style="font-size:10.5px; color:var(--muted);">Tek Değerli Açık/Kapalı Yok</span></h3>
         <div class="prob-scale"></div>
         <div class="scale-labels">
-          <span>0.00 (Düşük Risk)</span><span>0.35 (Orta)</span><span>0.65 (Yüksek)</span><span>1.00 (Çok Yüksek)</span>
+          <span>0,00 (Düşük Risk)</span><span>0,35 (Orta)</span><span>0,65 (Yüksek)</span><span>1,00 (Çok Yüksek)</span>
         </div>
         <div class="layer-toggles">
           <label><input type="checkbox" id="chkTop15" checked/> En Riskli %15 Yapı/Bina</label>
-          <label id="lblTowers"><input type="checkbox" id="chkTowers" checked/> Riskli Baz İstasyonları (D2)</label>
-          <label id="lblHoles"><input type="checkbox" id="chkHoles" checked/> Kapsama Boşluğu (D3)</label>
+          <label id="lblTowers"><input type="checkbox" id="chkTowers" checked/> Riskli Baz İstasyonları (Vekil)</label>
+          <label id="lblHoles"><input type="checkbox" id="chkHoles" checked/> Kapsama Boşluğu (Sentetik)</label>
           <label><input type="checkbox" id="chkCow" checked/> COW + Depo Araç Rotası</label>
           <label><input type="checkbox" id="chkEvac" checked/> Yaya Tahliye Koridorları</label>
-          <label><input type="checkbox" id="chkRoads" checked/> B3 Yol Kapanma Olasılığı</label>
+          <label><input type="checkbox" id="chkRoads" checked/> Yol Kapanma Olasılığı</label>
         </div>
       </div>
 
@@ -415,12 +427,12 @@
         <div class="why-list" id="cowWhyList">Yükleniyor...</div>
       </div>
 
-      <div class="section-card">
+      <div class="section-card" id="overrideSection">
         <h3>
           <span>🚜 Saha Geri Bildirim Katmanı (Canlı Rota)</span>
-          <button class="btn-sm" onclick="clearAllOverrides()">Tümünü Sıfırla</button>
+          <button class="btn-sm" id="btnClearOverrides" onclick="clearAllOverrides()">Tümünü Sıfırla</button>
         </h3>
-        <div style="font-size:11px; color:var(--muted);">
+        <div id="overrideDesc" style="font-size:11px; color:var(--muted);">
           Haritada herhangi bir yol segmentine tıklayarak <b>Dozerle Açıldı (P=0)</b> veya <b>Kapat (P=1)</b> uygulayın; COW araç ve yaya tahliye rotaları anında güncellenir.
         </div>
         <div id="overrideBox" style="display:flex; flex-direction:column; gap:4px;"></div>
@@ -432,10 +444,33 @@
 </div>
 
 <script>
+const ORTAK_REF = window.ORTAK || null;
+if (ORTAK_REF && typeof ORTAK_REF.renderTopBar === 'function') {
+  ORTAK_REF.renderTopBar(
+    document.getElementById('ortakTopBar'),
+    'depremani',
+    '6 Şubat 2023 · Her saatte yalnızca o ana kadar yayımlanmış veriyle (30 dk → 5. gün)'
+  );
+}
+
+const VALID_STAGES = new Set([
+  't0_5h', 't3h', 't6h', 't24h', 't48h', 't72h', 't120h',
+  'stage0', 'stage1', 'stage2'
+]);
 const URL_PARAMS = new URLSearchParams(window.location.search);
 let currentRegion = URL_PARAMS.get('region') || 'antakya_aoi11';
-let currentStage = URL_PARAMS.get('stage') || 't6h';
+const _rawStage = URL_PARAMS.get('stage');
+let currentStage = (_rawStage && VALID_STAGES.has(_rawStage)) ? _rawStage : 't6h';
 let stateData = null;
+
+function isExpert() { return document.body.classList.contains('expert'); }
+function syncExpertBtn() {
+  const btn = document.getElementById('expertBtn');
+  if (!btn) return;
+  btn.textContent = isExpert()
+    ? '🔬 Uzman görünümünü kapat ▴'
+    : '🔬 Uzman görünümü (teknik ayrıntılar & saha düzeltmesi) ▾';
+}
 
 if (URL_PARAMS.get('hideHelp') === '1') {
   document.getElementById('helpCard').style.display = 'none';
@@ -443,6 +478,7 @@ if (URL_PARAMS.get('hideHelp') === '1') {
 if (URL_PARAMS.get('expert') === '1') {
   document.body.classList.add('expert');
 }
+syncExpertBtn();
 
 const map = L.map('map', { preferCanvas: true }).setView([36.202, 36.162], 14);
 
@@ -533,11 +569,17 @@ const STAGE_NOTE = {
 };
 
 const RETRO_STAGES = new Set(['stage0', 'stage1', 'stage2']);
+const escHtml = s => (ORTAK_REF && ORTAK_REF.escapeHtml) ? ORTAK_REF.escapeHtml(s) : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const hwLabel = hw => (ORTAK_REF && ORTAK_REF.highwayLabel) ? ORTAK_REF.highwayLabel(hw) : (hw || 'yol');
+const mntLabel = m => (ORTAK_REF && ORTAK_REF.mountLabel) ? ORTAK_REF.mountLabel(m) : (m || '—');
+const isCemSite = (ad, tur) => (ORTAK_REF && ORTAK_REF.isCemetery) ? ORTAK_REF.isCemetery(ad, tur) : (/cemetery|grave_yard/i.test(String(tur || '')) || /mezarl/i.test(String(ad || '')));
 const fmt = n => Math.round(Number(n) || 0).toLocaleString('tr-TR');
-const fmt1 = n => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const fmt3 = n => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-const fmt4 = n => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const fmt1 = n => (ORTAK_REF && ORTAK_REF.fmtDec) ? ORTAK_REF.fmtDec(n, 1) : Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmt2 = n => (ORTAK_REF && ORTAK_REF.fmtDec) ? ORTAK_REF.fmtDec(n, 2) : Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt3 = n => (ORTAK_REF && ORTAK_REF.fmtDec) ? ORTAK_REF.fmtDec(n, 3) : Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const fmt4 = n => (ORTAK_REF && ORTAK_REF.fmtDec) ? ORTAK_REF.fmtDec(n, 4) : Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 const pct = p => '%' + Math.round(Number(p) * 100);
+const pct1 = p => (ORTAK_REF && ORTAK_REF.fmtPct) ? ORTAK_REF.fmtPct(p, 1) : ('%' + fmt1(Number(p) * 100));
 function fmtCi(ci) {
   if (!ci || ci.length !== 2 || ci[0] == null || ci[1] == null) return '—';
   return `[${fmt3(ci[0])}–${fmt3(ci[1])}]`;
@@ -607,7 +649,7 @@ async function loadState(fitMap = false) {
     const prov = document.getElementById('provSummary');
     if (prov) {
       prov.textContent = 'Veri yüklenemedi: ' + (err && err.message ? err.message : String(err)) +
-        ' (Yerel sunucu kapandıysa klasördeki SITE_AC.bat veya kriz.html ile yeniden açın.)';
+        ' (Statik sürüm için site/kriz.html dosyasını site/data/ klasörüyle birlikte yeniden açın.)';
     }
   }
 }
@@ -619,13 +661,24 @@ function updateBasemap() {
 
   const baseSel = document.getElementById('baseSel');
   const postOpt = document.getElementById('optBasePost');
+  const preOpt = document.getElementById('optBasePre');
   const r = stateData.rasters || {};
   const postAvail = !!(r.post_available && (r.post_url || r.post_tiles));
+  const preAvail = !!(r.pre_url || r.pre_tiles);
   postOpt.disabled = !postAvail;
   postOpt.textContent = postAvail
     ? `Uydu fotoğrafı (deprem sonrası${r.post_date ? ' ' + r.post_date : ''})`
     : 'Uydu fotoğrafı (bu saatte henüz yok)';
+  if (preOpt) {
+    preOpt.disabled = !preAvail;
+    preOpt.textContent = preAvail
+      ? 'Uydu fotoğrafı (depremden önce)'
+      : 'Uydu fotoğrafı (bu görünümde yok)';
+  }
   if (!postAvail && baseSel.value === 'post') {
+    baseSel.value = 'grid';
+  }
+  if (!preAvail && baseSel.value === 'pre') {
     baseSel.value = 'grid';
   }
   if (IS_FILE_PROTOCOL && baseSel.value === 'street') {
@@ -645,23 +698,42 @@ function updateBasemap() {
     streetLayer.addTo(map);
   } else if (mode === 'post' || mode === 'pre') {
     const tiles = r[mode + '_tiles'];
+    let errHandled = false;
+    const fallbackToGrid = () => {
+      if (errHandled) return;
+      errHandled = true;
+      if (rasterOverlay && map.hasLayer(rasterOverlay)) {
+        map.removeLayer(rasterOverlay);
+        rasterOverlay = null;
+      }
+      if (!map.hasLayer(gridLayer)) { gridLayer.addTo(map); gridLayer.bringToBack(); }
+      baseSel.value = 'grid';
+      const opt = mode === 'post' ? postOpt : preOpt;
+      if (opt) opt.textContent = 'Uydu fotoğrafı (bu pakette hariç — çevrimdışı ızgara aktif)';
+    };
     if (tiles) {
       const b = L.latLngBounds(r.bounds);
+      let tileErrCount = 0;
       rasterOverlay = L.tileLayer(tiles, {
         minZoom: 10, maxZoom: 19, minNativeZoom: r.tiles_minzoom || 12,
         maxNativeZoom: r.tiles_maxzoom || 16, bounds: b, opacity: 0.9
-      }).addTo(map);
+      });
+      rasterOverlay.on('tileerror', () => {
+        tileErrCount += 1;
+        if (tileErrCount >= 4) fallbackToGrid();
+      });
+      rasterOverlay.addTo(map);
     } else if (r[mode + '_url'] && r.bounds && r.bounds.length) {
-      rasterOverlay = L.imageOverlay(r[mode + '_url'], r.bounds, { opacity: 0.85 }).addTo(map);
+      rasterOverlay = L.imageOverlay(r[mode + '_url'], r.bounds, { opacity: 0.85 });
+      rasterOverlay.on('error', fallbackToGrid);
+      rasterOverlay.addTo(map);
     }
   }
 }
 
-function isExpert() { return document.body.classList.contains('expert'); }
 function toggleExpert() {
   document.body.classList.toggle('expert');
-  document.getElementById('expertBtn').textContent = isExpert()
-    ? '🔬 Uzman görünümünü kapat ▴' : '🔬 Uzman görünümü (teknik ayrıntılar & saha düzeltmesi) ▾';
+  syncExpertBtn();
   renderAll();
 }
 function closeHelp() {
@@ -843,9 +915,9 @@ function renderSummary() {
         }
       };
       const devTag = r.is_v4_dev ? ' <span class="dev-badge">v4 gel.</span>' : '';
-      const pgaTxt = r.pga_mean_g != null ? `${Number(r.pga_mean_g).toFixed(2)} g` : '—';
+      const pgaTxt = r.pga_mean_g != null ? `${fmt2(r.pga_mean_g)} g` : '—';
       const aucTxt = r.block_auc != null ? `<b>${fmt3(r.block_auc)}</b> <span style="color:#94a3b8">${fmtCi(r.block_ci95)}</span>` : '—';
-      tr.innerHTML = `<td>${r.name_tr}${devTag}</td><td>${pgaTxt}</td><td><b>${fmt1(r.pred_sum_p)}</b> / ${fmt(r.actual_damaged_blocks)}</td><td>${aucTxt}</td>`;
+      tr.innerHTML = `<td>${escHtml(r.name_tr)}${devTag}</td><td>${pgaTxt}</td><td><b>${fmt1(r.pred_sum_p)}</b> / ${fmt(r.actual_damaged_blocks)}</td><td>${aucTxt}</td>`;
       tbody.appendChild(tr);
     });
     return;
@@ -901,12 +973,12 @@ function renderAll() {
 
   // KPIs & CI display
   const m = stateData.metrics || {};
-  document.getElementById('kpiAuc').textContent = m.auc != null ? Number(m.auc).toFixed(3) : '—';
-  document.getElementById('kpiAucCi').textContent = m.auc_ci95 ? `[${m.auc_ci95[0].toFixed(3)}–${m.auc_ci95[1].toFixed(3)}] (500m)` : '500m Blok GA';
-  document.getElementById('kpiHole').textContent = m.coverage_hole_pop != null ? `${Math.round(m.coverage_hole_pop).toLocaleString('tr-TR')} kişi` : 'Hesaplanmadı';
-  document.getElementById('kpiHoleSub').textContent = m.coverage_hole_p5_p95 ? `[${Math.round(m.coverage_hole_p5_p95[0])}–${Math.round(m.coverage_hole_p5_p95[1])}]` : 'Sentetik D1-c';
-  document.getElementById('kpiCamp').textContent = m.camp_access_pct != null ? `%${Number(m.camp_access_pct).toFixed(1)}` : '—';
-  document.getElementById('kpiCampCi').textContent = m.camp_access_ci95 ? `[%${m.camp_access_ci95[0]}–%${m.camp_access_ci95[1]}]` : 'Bu aşamadaki erişim';
+  document.getElementById('kpiAuc').textContent = m.auc != null ? fmt3(m.auc) : '—';
+  document.getElementById('kpiAucCi').textContent = m.auc_ci95 ? `${fmtCi(m.auc_ci95)} (500 m)` : '500 m Blok GA';
+  document.getElementById('kpiHole').textContent = m.coverage_hole_pop != null ? `${fmt(m.coverage_hole_pop)} kişi` : 'Hesaplanmadı';
+  document.getElementById('kpiHoleSub').textContent = m.coverage_hole_p5_p95 ? `[${fmt(m.coverage_hole_p5_p95[0])}–${fmt(m.coverage_hole_p5_p95[1])}]` : 'Sentetik saha modeli';
+  document.getElementById('kpiCamp').textContent = m.camp_access_pct != null ? `%${fmt1(m.camp_access_pct)}` : '—';
+  document.getElementById('kpiCampCi').textContent = m.camp_access_ci95 ? `[%${fmt1(m.camp_access_ci95[0])}–%${fmt1(m.camp_access_ci95[1])}]` : 'Bu aşamadaki erişim';
 
   const hasD2 = !!stateData.has_d2_towers;
   document.getElementById('lblTowers').style.display = hasD2 ? 'flex' : 'none';
@@ -951,14 +1023,14 @@ function renderAll() {
           const lay = tipLayout[pr.region_key] || { dir: 'top', off: [0, -10] };
           const shortNm = plainRegionName(pr.name_tr);
           mk.bindTooltip(
-            `<div style="font-size:10.5px;line-height:1.25;"><b>${shortNm}</b>${pr.is_v4_dev ? ' (v4)' : ''}` +
-            (pr.pga_mean_g != null ? ` · ${Number(pr.pga_mean_g).toFixed(2)}g` : '') + `<br/>` +
+            `<div style="font-size:10.5px;line-height:1.25;"><b>${escHtml(shortNm)}</b>${pr.is_v4_dev ? ' (v4)' : ''}` +
+            (pr.pga_mean_g != null ? ` · ${fmt2(pr.pga_mean_g)} g` : '') + `<br/>` +
             `Σp <b>${fmt1(pr.pred_sum_p)}</b>/${fmt(pr.actual_damaged_blocks)} · AUC <b>${pr.block_auc != null ? fmt3(pr.block_auc) : '—'}</b></div>`,
             { permanent: true, direction: lay.dir, offset: lay.off, opacity: 0.93 }
           );
           mk.bindPopup(
-            `<b>${pr.name_tr}</b>${pr.is_v4_dev ? ' (v4 geliştirme bölgesi)' : ''}<br/>` +
-            (pr.pga_mean_g != null ? `Ortalama PGA: <b>${Number(pr.pga_mean_g).toFixed(3)} g</b><br/>` : '') +
+            `<b>${escHtml(pr.name_tr)}</b>${pr.is_v4_dev ? ' (v4 geliştirme bölgesi)' : ''}<br/>` +
+            (pr.pga_mean_g != null ? `Ortalama PGA: <b>${fmt3(pr.pga_mean_g)} g</b><br/>` : '') +
             `Tahmin Σp: <b>${fmt1(pr.pred_sum_p)}</b> / Gerçek hasarlı blok: <b>${fmt(pr.actual_damaged_blocks)}</b><br/>` +
             `Blok AUC: <b>${pr.block_auc != null ? fmt4(pr.block_auc) : '—'}</b> (500 m GA: ${fmtCi(pr.block_ci95)})`
           );
@@ -990,17 +1062,22 @@ function renderAll() {
         lyr.bindPopup(() => {
           const pr = f.properties;
           const pv = pr.p_close_veh, verdict = pv >= 0.7 ? '⛔ Büyük ihtimalle KAPALI' : pv >= 0.45 ? '⚠️ Kapalı olabilir' : pv >= 0.2 ? '❓ Belirsiz' : '✅ Büyük ihtimalle AÇIK';
+          const roadTypeTr = escHtml(hwLabel(pr.highway));
+          const cepheTxt = pr.W_cephe_m != null ? `${fmt1(pr.W_cephe_m)} m` : 'açık kenar';
+          const overrideBlock = STATIC_MODE
+            ? `<div class="static-note-box">ℹ️ Statik çevrimdışı sürümde yol müdahalesi salt-okunurdur (canlı rota yeniden hesaplaması yerel API sunucusu gerektirir).</div>`
+            : `<div style="margin-top:6px;font-size:11.5px;color:#64748b">Sahadan bilgi geldiyse:</div>` +
+              `<div style="margin-top:7px; display:flex; gap:5px;">` +
+              `<button onclick="sendOverride(${pr.seg_id}, 'FORCE_OPEN')" style="background:#166534;color:#fff;border:none;padding:4px 7px;border-radius:4px;cursor:pointer;">🚜 Dozerle Açıldı</button>` +
+              `<button onclick="sendOverride(${pr.seg_id}, 'FORCE_CLOSED')" style="background:#991b1b;color:#fff;border:none;padding:4px 7px;border-radius:4px;cursor:pointer;">⛔ Kapat</button>` +
+              `<button onclick="sendOverride(${pr.seg_id}, 'REMOVE')" style="background:#334155;color:#fff;border:none;padding:4px 7px;border-radius:4px;cursor:pointer;">↺ Sıfırla</button>` +
+              `</div>`;
           return (
             `<b style="font-size:14px">${verdict}</b><br/>` +
             `Araçla geçilemez olma ihtimali: <b>${pct(pv)}</b><br/>Yürüyerek geçilemez olma ihtimali: <b>${pct(pr.p_close_ped)}</b>` +
-            (EXP ? `<hr style="border-color:#334155"/><small>Yol #${pr.seg_id} (${pr.highway || 'yol'}) · B1 cephe genişliği: ${pr.W_cephe_m != null ? pr.W_cephe_m + ' m' : 'açık kenar'} · ` +
-                   `B3 P(araç)=${(pv * 100).toFixed(1)}%, P(yaya)=${(pr.p_close_ped * 100).toFixed(1)}%</small>` : '') +
-            `<div style="margin-top:6px;font-size:11.5px;color:#64748b">Sahadan bilgi geldiyse:</div>` +
-            `<div style="margin-top:7px; display:flex; gap:5px;">` +
-            `<button onclick="sendOverride(${pr.seg_id}, 'FORCE_OPEN')" style="background:#166534;color:#fff;border:none;padding:4px 7px;border-radius:4px;cursor:pointer;">🚜 Dozerle Açıldı</button>` +
-            `<button onclick="sendOverride(${pr.seg_id}, 'FORCE_CLOSED')" style="background:#991b1b;color:#fff;border:none;padding:4px 7px;border-radius:4px;cursor:pointer;">⛔ Kapat</button>` +
-            `<button onclick="sendOverride(${pr.seg_id}, 'REMOVE')" style="background:#334155;color:#fff;border:none;padding:4px 7px;border-radius:4px;cursor:pointer;">↺ Sıfırla</button>` +
-            `</div>`
+            (EXP ? `<hr style="border-color:#334155"/><small>Yol #${pr.seg_id} (${roadTypeTr}) · Cephe genişliği: ${cepheTxt} · ` +
+                   `P(araç)=${pct1(pv)}, P(yaya)=${pct1(pr.p_close_ped)}</small>` : '') +
+            overrideBlock
           );
         });
       }
@@ -1012,7 +1089,7 @@ function renderAll() {
       pointToLayer: (f, ll) => L.circleMarker(ll, {
         radius: Math.min(9.5, 3.0 + Math.sqrt(f.properties.hole_pop || 0) * 0.42),
         fillColor: '#c084fc', color: '#581c87', weight: 0.6, fillOpacity: 0.45
-      }).bindTooltip(`D3 Kapsama Boşluğu (${currentStage}): ${Number(f.properties.hole_pop).toFixed(1)} kişi [Sentetik Saha Modeli]`)
+      }).bindTooltip(`Kapsama Boşluğu (${currentStage}): ${fmt1(f.properties.hole_pop)} kişi [Sentetik Saha Modeli]`)
     }).addTo(layers.holes);
   }
 
@@ -1021,7 +1098,7 @@ function renderAll() {
       pointToLayer: (f, ll) => L.circleMarker(ll, {
         radius: 3.8, fillColor: probColor(f.properties.p_dmg), color: '#000', weight: 0.35, fillOpacity: 0.88
       }).bindTooltip(EXP
-        ? `En riskli %15 birim — P(hasar)=${(f.properties.p_dmg * 100).toFixed(1)}% (H=${f.properties.height_m} m)`
+        ? `En riskli %15 birim — P(hasar)=${pct1(f.properties.p_dmg)} (H=${fmt1(f.properties.height_m)} m)`
         : `Hasar ihtimali: ${pct(f.properties.p_dmg)} · Yükseklik ~${Math.round(f.properties.height_m)} m`)
     }).addTo(layers.top15);
   }
@@ -1034,8 +1111,8 @@ function renderAll() {
           radius: 6.5, fillColor: probColor(pf), color: '#ffffff', weight: 1.5, fillOpacity: 0.95
         }).bindPopup(
           `<b>Vekil Baz İstasyonu #${f.properties.site_id}</b><br/>` +
-          `Tip: <b>${f.properties.mount_type}</b> (VARSAYIM)<br/>` +
-          `Çöküş Olasılığı (${currentStage}): <b>%${(pf * 100).toFixed(1)}</b><br/>` +
+          `Tip: <b>${escHtml(mntLabel(f.properties.mount_type))}</b> (VARSAYIM)<br/>` +
+          `Çöküş Olasılığı (${currentStage}): <b>${pct1(pf)}</b><br/>` +
           `<small style="color:#fca5a5;">vekil / sentetik saha modeli, gerçek operatör saha verisi değildir</small>`
         );
       }
@@ -1049,10 +1126,10 @@ function renderAll() {
         const pr = f.properties;
         lyr.bindPopup(EXP
           ? `<b>Yaya Tahliye Koridoru — Küme #${pr.cluster_id + 1}</b><br/>` +
-            `λ*=10,0 kalibreli B3 yaya maliyetini en aza indirir.<br/>` +
-            `300 m nüfus: <b>${fmt(pr.pop_300m)}</b> · P(rota kapalı)=${((1 - pr.survival_prob) * 100).toFixed(1)}% · ${pr.length_m} m`
+            `Enkaz riskine göre kalibreli yaya maliyetini en aza indirir (λ*=10,0).<br/>` +
+            `300 m nüfus: <b>${fmt(pr.pop_300m)}</b> · P(rota kapalı)=${pct1(1 - pr.survival_prob)} · ${fmt(pr.length_m)} m`
           : `<b style="font-size:14px">🚶 Yürüyerek tahliye yolu</b><br/>` +
-            `Mahalle nüfusu ≈ <b>${fmt(pr.pop_300m)}</b> · Toplanma alanına <b>${pr.length_m} m</b> · Açık olma ihtimali: <b>${pct(pr.survival_prob)}</b>.`
+            `Mahalle nüfusu ≈ <b>${fmt(pr.pop_300m)}</b> · Toplanma alanına <b>${fmt(pr.length_m)} m</b> · Açık olma ihtimali: <b>${pct(pr.survival_prob)}</b>.`
         );
       }
     }).addTo(layers.evac);
@@ -1063,78 +1140,110 @@ function renderAll() {
   const simpleBox = document.getElementById('cowSimpleList');
   const cows = stateData.recommended_cows || [];
   simpleBox.innerHTML = cows.length ? '' : '<div class="not-comp">Bu aşama/bölge için COW önerisi hesaplanmadı (son ShakeMap\'li sürüm yerine konmadı).</div>';
+  if (!cows.length) {
+    whyBox.innerHTML = '<div class="not-comp">Bu aşama/bölge için COW önerisi hesaplanmadı.</div>';
+  }
   document.getElementById('cowCountBadge').textContent = `N=${cows.length}`;
 
-  if (document.getElementById('chkCow').checked) {
-    if (stateData.cow_depot_routes) {
-      L.geoJSON(stateData.cow_depot_routes, {
-        style: { color: '#fde047', weight: 4.2, opacity: 0.96 },
-        onEachFeature: (f, lyr) => {
-          const pr = f.properties;
-          lyr.bindPopup(
-            `<b>Depo → COW #${pr.cow_id} Güvenli Ağır Araç Rotası</b><br/>` +
-            `Yol Kapanma Riski: <b>%${(pr.p_route_closed * 100).toFixed(1)}</b> (Engelsiz erişim: %${(pr.p_unblocked_veh * 100).toFixed(1)})<br/>` +
-            `Rota Uzunluğu: <b>${pr.length_m} m</b>`
-          );
-        }
-      }).addTo(layers.cow);
-    }
-
-    cows.forEach(c => {
-      const mk = L.circleMarker([c.lat, c.lon], {
-        radius: 9.5, fillColor: '#22d3ee', color: '#0f172a', weight: 2.4, fillOpacity: 1.0
-      }).bindPopup(
-        `<b>Önerilen COW #${c.cow_id} — ${c.name}</b> (${c.site_type})<br/>` +
-        `• Eşdeğer Nüfus: <b>${fmt(c.served_residents)} kişi</b>` +
-        (c.rescued_hole_residents != null ? ` (Kapsama Boşluğu: <b>${fmt(c.rescued_hole_residents)} kişi</b>)` : '') + `<br/>` +
-        `• Depo Araç Kapanma Olasılığı: <b>%${(c.p_veh_closed * 100).toFixed(1)}</b> (Engelsiz varış: %${(c.p_veh_unblocked * 100).toFixed(1)})<br/>` +
-        `• Blok %95 GA: <b>${c.region_ci95_str}</b>`
-      ).addTo(layers.cow);
-      if (!EXP) {
-        mk.setPopupContent(
-          `<b style="font-size:14px">📡 Mobil baz istasyonu buraya</b><br/>${plainSiteName(c.name)}<br/>` +
-          `≈ <b>${fmt(c.served_residents)}</b> kişiye telefon hizmeti · aracın ulaşma ihtimali: <b>${pct(c.p_veh_unblocked)}</b> (${fmt(c.route_length_m)} m).`
+  const showCowOnMap = document.getElementById('chkCow').checked;
+  if (showCowOnMap && stateData.cow_depot_routes) {
+    L.geoJSON(stateData.cow_depot_routes, {
+      style: { color: '#fde047', weight: 4.2, opacity: 0.96 },
+      onEachFeature: (f, lyr) => {
+        const pr = f.properties;
+        lyr.bindPopup(
+          `<b>Depo → COW #${pr.cow_id} Güvenli Ağır Araç Rotası</b><br/>` +
+          `Yol Kapanma Riski: <b>${pct1(pr.p_route_closed)}</b> (Engelsiz erişim: ${pct1(pr.p_unblocked_veh)})<br/>` +
+          `Rota Uzunluğu: <b>${fmt(pr.length_m)} m</b>`
         );
       }
-      const sc = document.createElement('div');
-      sc.className = 'cow-simple';
-      sc.onclick = () => { map.setView([c.lat, c.lon], 16); mk.openPopup(); };
-      sc.innerHTML = `<b>📡 ${simpleBox.children.length + 1}. nokta:</b> ${plainSiteName(c.name)}<br/>` +
-        `≈ <b>${fmt(c.served_residents)}</b> kişi · aracın ulaşma ihtimali <b>${pct(c.p_veh_unblocked)}</b>`;
-      simpleBox.appendChild(sc);
-
-      const card = document.createElement('div');
-      card.className = 'why-card';
-      card.onclick = () => { map.setView([c.lat, c.lon], 15); mk.openPopup(); };
-      card.innerHTML =
-        `<div class="why-head"><span>★ COW #${c.cow_id}: ${c.name}</span>` +
-        `<span class="pill ${c.p_veh_closed > 0.25 ? 'pill-warn' : ''}">P(yol kapalı)=%${(c.p_veh_closed * 100).toFixed(1)}</span></div>` +
-        `<div><b>Neden:</b> <b>${fmt(c.served_residents)}</b> kişi kapsar` +
-        (c.rescued_hole_residents != null ? ` (<b>${fmt(c.rescued_hole_residents)}</b> kapsama boşluğu)` : '') +
-        ` · Depo rota <b>${c.route_length_m} m</b> · Blok %95 GA: <b>${c.region_ci95_str}</b>` +
-        (c.core_48_freq_pct ? ` · D4 Kararlılık: <b>%${c.core_48_freq_pct}</b>` : '') + `</div>`;
-      whyBox.appendChild(card);
-    });
+    }).addTo(layers.cow);
   }
 
+  cows.forEach((c, idx) => {
+    const dispName = plainSiteName(c.name);
+    const siteTypeTr = mntLabel(c.site_type);
+    const isCem = isCemSite(c.name, c.site_type);
+    const cemBadgeHtml = isCem ? '<br/><span class="cem-warn-badge">⚠️ Mezarlık · saha izni gerekir</span>' : '';
+
+    const expertPopupHtml =
+      `<b>Önerilen COW #${c.cow_id} — ${escHtml(dispName)}</b> (${escHtml(siteTypeTr)})${cemBadgeHtml}<br/>` +
+      `• Eşdeğer Nüfus: <b>${fmt(c.served_residents)} kişi</b>` +
+      (c.rescued_hole_residents != null ? ` (Kapsama Boşluğu: <b>${fmt(c.rescued_hole_residents)} kişi</b>)` : '') + `<br/>` +
+      `• Depo Araç Kapanma Olasılığı: <b>${pct1(c.p_veh_closed)}</b> (Engelsiz varış: ${pct1(c.p_veh_unblocked)})<br/>` +
+      `• Blok %95 GA: <b>${escHtml(c.region_ci95_str || '—')}</b>`;
+
+    const simplePopupHtml =
+      `<b style="font-size:14px">📡 Mobil baz istasyonu buraya</b><br/>${escHtml(dispName)}${cemBadgeHtml}<br/>` +
+      `≈ <b>${fmt(c.served_residents)}</b> kişiye telefon hizmeti · aracın ulaşma ihtimali: <b>${pct(c.p_veh_unblocked)}</b> (${fmt(c.route_length_m)} m).`;
+
+    const activePopupHtml = EXP ? expertPopupHtml : simplePopupHtml;
+    let mk = null;
+    if (showCowOnMap) {
+      mk = L.circleMarker([c.lat, c.lon], {
+        radius: 9.5, fillColor: '#22d3ee', color: '#0f172a', weight: 2.4, fillOpacity: 1.0
+      }).bindPopup(activePopupHtml).addTo(layers.cow);
+    }
+
+    const focusCow = (zoomLvl) => {
+      map.setView([c.lat, c.lon], zoomLvl);
+      if (mk) {
+        mk.openPopup();
+      } else {
+        L.popup().setLatLng([c.lat, c.lon]).setContent(activePopupHtml).openOn(map);
+      }
+    };
+
+    const sc = document.createElement('div');
+    sc.className = 'cow-simple';
+    sc.onclick = () => focusCow(16);
+    sc.innerHTML = `<b>📡 ${idx + 1}. nokta:</b> ${escHtml(dispName)}<br/>` +
+      `≈ <b>${fmt(c.served_residents)}</b> kişi · aracın ulaşma ihtimali <b>${pct(c.p_veh_unblocked)}</b>${cemBadgeHtml}`;
+    simpleBox.appendChild(sc);
+
+    const card = document.createElement('div');
+    card.className = 'why-card';
+    card.onclick = () => focusCow(15);
+    card.innerHTML =
+      `<div class="why-head"><span>★ COW #${c.cow_id}: ${escHtml(dispName)} <small style="color:var(--muted);font-weight:600;">(${escHtml(siteTypeTr)})</small></span>` +
+      `<span class="pill ${c.p_veh_closed > 0.25 ? 'pill-warn' : ''}">P(yol kapalı)=${pct1(c.p_veh_closed)}</span></div>` +
+      `<div><b>Neden:</b> <b>${fmt(c.served_residents)}</b> kişi kapsar` +
+      (c.rescued_hole_residents != null ? ` (<b>${fmt(c.rescued_hole_residents)}</b> kapsama boşluğu)` : '') +
+      ` · Depo rota <b>${fmt(c.route_length_m)} m</b> · Blok %95 GA: <b>${escHtml(c.region_ci95_str || '—')}</b>` +
+      (c.core_48_freq_pct ? ` · Kararlılık: <b>%${fmt1(c.core_48_freq_pct)}</b>` : '') +
+      `${cemBadgeHtml}</div>`;
+    whyBox.appendChild(card);
+  });
+
   const ovBox = document.getElementById('overrideBox');
+  const btnClearOv = document.getElementById('btnClearOverrides');
+  const ovDesc = document.getElementById('overrideDesc');
   ovBox.innerHTML = '';
-  const ovs = stateData.active_overrides || [];
-  if (ovs.length === 0) {
-    ovBox.innerHTML = '<div style="font-size:11px; color:#64748b;">Aktif saha müdahalesi yok.</div>';
+  if (STATIC_MODE) {
+    if (btnClearOv) btnClearOv.style.display = 'none';
+    if (ovDesc) {
+      ovDesc.textContent = 'Statik çevrimdışı sürümde saha yol müdahaleleri salt-okunurdur. Canlı yol açma/kapatma ve anlık rota yeniden hesaplaması yalnızca yerel API sunucusuyla çalışır.';
+    }
+    ovBox.innerHTML = '<div class="static-note-box">ℹ️ Statik önizleme modu aktif — etkileşimli yol müdahalesi devre dışı.</div>';
   } else {
-    ovs.forEach(o => {
-      const row = document.createElement('div');
-      row.className = 'override-item';
-      row.innerHTML = `<span>Yol #${o.seg_id}: <b>${o.action === 'FORCE_OPEN' ? '🚜 Dozerle Açıldı' : '⛔ Kapatıldı'}</b></span>` +
-                      `<button class="btn-sm" onclick="sendOverride(${o.seg_id}, 'REMOVE')">Sil</button>`;
-      ovBox.appendChild(row);
-    });
+    if (btnClearOv) btnClearOv.style.display = '';
+    const ovs = stateData.active_overrides || [];
+    if (ovs.length === 0) {
+      ovBox.innerHTML = '<div style="font-size:11px; color:#64748b;">Aktif saha müdahalesi yok.</div>';
+    } else {
+      ovs.forEach(o => {
+        const row = document.createElement('div');
+        row.className = 'override-item';
+        row.innerHTML = `<span>Yol #${o.seg_id}: <b>${o.action === 'FORCE_OPEN' ? '🚜 Dozerle Açıldı' : '⛔ Kapatıldı'}</b></span>` +
+                        `<button class="btn-sm" onclick="sendOverride(${o.seg_id}, 'REMOVE')">Sil</button>`;
+        ovBox.appendChild(row);
+      });
+    }
   }
 }
 
 async function sendOverride(segId, action) {
-  if (STATIC_MODE) { alert('Saha düzeltmesi canlı sunucu gerektirir. Statik sürümde kapalıdır.'); return; }
+  if (STATIC_MODE) return;
   await fetch('/api/crisis/override', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1145,7 +1254,7 @@ async function sendOverride(segId, action) {
 }
 
 async function clearAllOverrides() {
-  if (STATIC_MODE) { alert('Saha düzeltmesi canlı sunucu gerektirir. Statik sürümde kapalıdır.'); return; }
+  if (STATIC_MODE) return;
   await fetch('/api/crisis/override', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

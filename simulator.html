@@ -24,7 +24,7 @@
       <section class="sim-section">
         <div class="sim-section-head">
           <h2>1. Yer ve Senaryo Seçimi</h2>
-          <span class="ortak-src-tag">MTA Diri Fay Verisi</span>
+          <span class="ortak-src-tag">GEM GAF-DB 2021 Fay Verisi</span>
         </div>
 
         <div class="sim-search-wrap">
@@ -38,13 +38,13 @@
         <!-- İstanbul seçilince çıkan modlar arası bağlantı (ORTAK_SITE_PLANI.md) -->
         <div id="istanbulCrossBanner" class="sim-cross-banner">
           <div>
-            <strong>İstanbul / Bakırköy hazır planı:</strong><br/>
+            <strong id="istCrossTitle">İstanbul / Bakırköy hazır planı:</strong><br/>
             <span style="font-size:10.5px;">Bu bölge için dayanıklı COW ön planı ve en yakın senaryo eşleşmesi hazır.</span>
           </div>
           <a id="istCrossLink" class="sim-cross-btn" href="onplan.html" title="İstanbul Ön Plan sayfasını aç">
             Ön Planı Aç →
           </a>
-          <a class="sim-cross-btn" href="onplan.html?demo=1" title="Tam ekran otomatik jüri anlatımını başlat" style="margin-left:4px;">
+          <a id="istCrossDemoLink" class="sim-cross-btn" href="onplan.html?demo=1&amp;ilce=bakirkoy" title="Tam ekran otomatik jüri anlatımını başlat" style="margin-left:4px;">
             &#9654; Jüri Demosu
           </a>
         </div>
@@ -131,12 +131,12 @@
           <div class="sim-kpi">
             <div class="lbl">Kaba COW Göstergesi (Vekil)</div>
             <div id="kpiCowRange" class="val" style="color:var(--cyan);">—</div>
-            <div class="sub">18.000 kişi/COW vekil aralığı</div>
+            <div class="sub">1.700–3.500 kişi/COW [VARSAYIM]</div>
           </div>
         </div>
 
         <div class="sim-note-muted">
-          Baz istasyonu konumları <strong>OpenCelliD açık verisinden (eksik olabilir, vekil)</strong> türetilmiştir; gerçek operatör envanterinin tamamını yansıtmaz. COW sayısı yalnızca kaba başlangıç aralığıdır.
+          Baz istasyonu konumları <strong>OpenCelliD açık verisinden (eksik olabilir, vekil)</strong> türetilmiştir; gerçek operatör envanterinin tamamını yansıtmaz. COW sayısı <strong>1.700–3.500 kişi/COW [VARSAYIM]</strong> kapasite bandıyla hesaplanan kaba başlangıç aralığıdır.
         </div>
       </section>
 
@@ -144,7 +144,7 @@
       <section id="istanbulMatcherSection" class="sim-section">
         <div class="sim-section-head">
           <h2 class="gold">4b. İstanbul 55-Senaryo Eşleştirme ve Ön Plan</h2>
-          <span class="ortak-src-tag">55 Marmara Senaryosu · GBA k=0,75</span>
+          <span class="ortak-src-tag">55 Marmara Senaryosu · Dayanıklı Plan</span>
         </div>
 
         <div class="ist-match-toolbar">
@@ -250,7 +250,7 @@
           <div style="margin-top:6px;">
             <span class="ortak-src-tag">6 Şubat v4 Dondurulmuş Model</span>
             <div id="bldgLayerNote" class="sim-note-muted" style="margin-top:5px;">
-              Sağ üstteki "6 Şubat Binaları" düğmesini açıp Antakya, İslahiye, Adıyaman, K.Maraş veya Osmaniye'ye yaklaşınca (zoom ≥ 12) önceden hesaplanmış dondurulmuş v4 hasar olasılıkları yüklenir.
+              Sağ üstteki "6 Şubat Binaları (v4)" düğmesini açıp Antakya, İslahiye, Adıyaman, K.Maraş veya Osmaniye'ye yaklaşınca (zoom ≥ 11,5) önceden hesaplanmış dondurulmuş v4 en riskli %15 yapı birimi olasılıkları yüklenir.
             </div>
           </div>
         </details>
@@ -288,7 +288,7 @@
       <!-- Görünür Taban Harita ve Veri Atıfları (SİM1 & SİM5) -->
       <div class="sim-attrib-bar">
         <div class="sim-attrib-inner">
-          Taban harita: © OpenStreetMap contributors (ODbL) · Faylar: GEM GAF-DB 2021 (CC BY-SA 4.0) ·
+          Altlık: Çevrimdışı Türkiye vektör sınırı · Yol/alan verisi: © OpenStreetMap contributors (ODbL) · Faylar: GEM GAF-DB 2021 (CC BY-SA 4.0) ·
           Vs30: USGS · Nüfus: WorldPop 2020 (CC BY 4.0) · Sahalar: OpenCelliD (CC BY-SA 4.0, vekil) ·
           Yerleşimler: GeoNames (CC BY 4.0) · Harita motoru: MapLibre GL JS
         </div>

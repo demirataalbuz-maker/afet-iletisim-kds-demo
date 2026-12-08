@@ -1,5 +1,5 @@
 /* Giriş Sayfası (site/index.html) — 5 Dakikada Proje dinamik içerik bağlayıcı.
- * Tüm sayılar manifest.js, ozet_sonuclar.js, dogrulama_ozet.js ve presets_and_backtest.js
+ * Tüm sayılar manifest.js, ozet_sonuclar.js ve dogrulama_ozet.js
  * paketlerinden okunur; elle yazılmış sabit sonuç yoktur.
  */
 (function () {
@@ -73,10 +73,21 @@
   var minKs = kisiAr.length ? Math.min.apply(null, kisiAr) : null;
   var maxKs = kisiAr.length ? Math.max.apply(null, kisiAr) : null;
 
-  var sagVals = Object.keys(g46.ilceler || {}).map(function (ad) {
-    return Number((g46.ilceler[ad] || {}).saglam);
-  }).filter(isFinite);
+  var sagVals = [];
+  var tekKademeVals = [];
+  Object.keys(g46.ilceler || {}).forEach(function (ad) {
+    var rec = g46.ilceler[ad] || {};
+    var sv = Number(rec.saglam);
+    if (isFinite(sv)) sagVals.push(sv);
+    ["olasi", "kotu", "cok_kotu", "hepsi"].forEach(function (k) {
+      var v = Number(rec[k]);
+      if (isFinite(v)) tekKademeVals.push(v);
+    });
+  });
   var maxSag = sagVals.length ? Math.max.apply(null, sagVals) : null;
+  var maxTekKademe = tekKademeVals.length ? Math.max.apply(null, tekKademeVals) : null;
+  var g46Ayar = g46.ayar || "e0275_k8000";
+  var g46HazusMax = Number((dog.G46b_kademeli_butce || {}).g46_hazus_maks_pismanlik);
 
   var d1 = g47.deneme1_basarisiz_auc || {};
   var d2 = g47.deneme2_xview2_yol_auc || {};
@@ -115,8 +126,9 @@
       '<p>' +
         'Bu büyüklükte bir İstanbul depremi ortalama <b>' + O.fmtDec(tekAr[0], 1) + '–' + O.fmtDec(tekAr[1], 1) + ' yılda bir</b> bekleniyor. ' +
         '10 COW ilçe başına yılda ortalama <b>' + O.fmtInt(minKs) + '–' + O.fmtInt(maxKs) + ' kişi-saat</b> bağlantı kazandırıyor. ' +
-        'Dört şiddet kademesini birlikte gözeten <b>sağlam plan</b>, her ilçede en kötü kaybı <b>0–' + O.fmtDec(maxSag, 2) + ' puanda</b> tutuyor ' +
-        '(yalnız tek kademeye bakıldığında kayıp 50 puana kadar çıkabiliyor).' +
+        'Dört şiddet kademesini birlikte gözeten <b>sağlam plan</b> (<code>' + O.escapeHtml(g46Ayar) + '</code> koşulunda), her ilçede en kötü kaybı <b>0–' + O.fmtDec(maxSag, 2) + ' puanda</b> tutuyor ' +
+        '(yalnız tek kademeye bakıldığında kayıp <b>' + O.fmtDec(maxTekKademe, 1) + ' puana</b> çıkabiliyor' +
+        (isFinite(g46HazusMax) ? '; <code>hazus_k3500</code> koşulunda kapasite sınırı nedeniyle fark ≤' + O.fmtDec(g46HazusMax, 2) + ' p' : '') + ').' +
       '</p>' +
       '<div class="story-meta">' +
         O.sourceTagHtml(g44.kaynak || "g44_sonuc.json") +
@@ -130,8 +142,9 @@
       '<div class="story-num story-num--amber">AUC ' + O.fmtDec(d1Min, 2) + '–' + O.fmtDec(d1Max, 2) + ' → ' + O.fmtDec(d2.S1_koridor__kmaras_dogu_kor, 2) + '</div>' +
       '<p>' +
         '6 Şubat uydu görüntüsünden hasar tespitinde <b>1. deneme başarısız oldu</b> (AUC ' + O.fmtDec(d1Min, 2) + '–' + O.fmtDec(d1Max, 2) + ', yazı-tura düzeyi). ' +
-        'Hazır derin öğrenme modeliyle <b>2. deneme</b> hiç bakılmamış K.Maraş doğu yarısında yol kapanmasında <b>AUC ' + O.fmtDec(d2.S1_koridor__kmaras_dogu_kor, 2) + '</b>, ' +
-        'bina hasarında <b>AUC ' + O.fmtDec(g47.deneme2_xview2_bina_auc, 2) + '</b> verdi (sınır: yalnız K.Maraş, Adıyaman kör testi yapılmadı). ' +
+        'Hazır derin öğrenme modeliyle <b>2. deneme</b> hiç bakılmamış K.Maraş doğu yarısında yol kapanmasında <b>AUC ' + O.fmtDec(d2.S1_koridor__kmaras_dogu_kor, 2) + '</b> (kör test); ' +
+        'K.Maraş geneli EMSR bina noktalarında ise sıfır-atış bina hasarında <b>AUC ' + O.fmtDec(g47.deneme2_xview2_bina_auc, 2) + '</b> verdi ' +
+        '(sınır: yalnız K.Maraş, Adıyaman kör testi yapılmadı; ticari olmayan Ar-Ge ağırlıkları). ' +
         'Tutan ve tutmayan tüm testler ayrı Doğrulama sayfasında.' +
       '</p>' +
       '<div class="story-meta">' +

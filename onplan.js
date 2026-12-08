@@ -10,6 +10,7 @@
     scen: "all",       // "all" | "m76"
     cowN: 10,
     sokakKm: 2.0,
+    depoN: 3,
     ip14Mode: "enerji0.275_r1000",
     ip14Energy: "enerji0.275_r1000",
     ip27Cap: "kap1000",
@@ -18,6 +19,7 @@
     matchedMeta: null, // { p1, neff }
     pendingScrollDogrulama: false,
     loadedScripts: {},
+    sahaEnerjiCache: {},
     loadingDistrict: false
   };
 
@@ -78,6 +80,7 @@
     ilkSokaklar: L.layerGroup(),
     aday: L.layerGroup(),
     sahaEnerji: L.layerGroup(),
+    g46Depo: L.layerGroup(),
     rotaHighlight: L.layerGroup().addTo(map),
     planKapsama: L.layerGroup(),
     planSebeke: L.layerGroup().addTo(map)
@@ -112,6 +115,47 @@
     if (!tur) return "alan";
     var k = String(tur).trim().toLowerCase();
     return OSM_TUR_TR[k] || String(tur);
+  }
+
+  var OSM_YOL_TR = {
+    residential: "mahalle içi",
+    secondary: "ikincil cadde",
+    primary: "ana cadde",
+    tertiary: "ara cadde",
+    trunk: "ana arter",
+    motorway: "otoyol",
+    service: "servis yolu",
+    unclassified: "ara sokak",
+    living_street: "yaya öncelikli sokak",
+    pedestrian: "yaya yolu",
+    track: "toprak yol",
+    road: "yol",
+    secondary_link: "ikincil bağlantı",
+    primary_link: "ana cadde bağlantısı",
+    tertiary_link: "ara cadde bağlantısı",
+    trunk_link: "ana arter bağlantısı",
+    motorway_link: "otoyol bağlantısı"
+  };
+
+  function highwayLabel(hw) {
+    if (window.ORTAK && typeof window.ORTAK.highwayLabel === "function") return window.ORTAK.highwayLabel(hw);
+    if (!hw) return "yol";
+    var k = String(hw).trim().toLowerCase();
+    return OSM_YOL_TR[k] || String(hw);
+  }
+
+  var KAT_KAYNAK_TR = {
+    gba: "GBA yüksekliği",
+    osm: "OSM kat bilgisi",
+    varsayilan: "varsayılan",
+    default: "varsayılan",
+    ibb: "İBB tahmini"
+  };
+
+  function katKaynakLabel(src) {
+    if (!src) return "—";
+    var k = String(src).trim().toLowerCase();
+    return KAT_KAYNAK_TR[k] || String(src);
   }
 
   function placeLabel(ad, tur) {
@@ -231,7 +275,7 @@
       onEachFeature: function (feat, layer) {
         var p = feat.properties || {};
         layer.bindPopup(
-          "<b>G8 Öncelik #" + esc(p.sira) + "</b> (" + esc(p.tur || "yol") + ")<br/>" +
+          "<b>G8 Öncelik #" + esc(p.sira) + "</b> (" + esc(highwayLabel(p.tur || "yol")) + ")<br/>" +
           "Uzunluk: <b>" + fmtDec(p.uzunluk_m, 1) + " m</b><br/>" +
           "Kümülatif temizlik: <b>" + fmtDec(p.km_kumulatif, 3) + " km</b><br/>" +
           "Eğitim senaryolarında seçilme: <b>" + fmtPct(p.secilme_payi, 1) + "</b>"
@@ -312,7 +356,7 @@
       onEachFeature: function (feat, layer) {
         var p = feat.properties || {};
         layer.bindPopup(
-          "<b>Yol parçası</b> (" + esc(p.tur || "—") + ")<br/>" +
+          "<b>Yol parçası</b> (" + esc(highwayLabel(p.tur)) + ")<br/>" +
           "Kapanma olasılığı (55 senaryo): <b>" + fmtPct(p.p_kapali, 1) + "</b><br/>" +
           "Kapanma olasılığı (yalnız M7,6): <b>" + fmtPct(p.p_kapali_m76, 1) + "</b>"
         );
@@ -340,7 +384,7 @@
         var p = feat.properties || {};
         layer.bindPopup(
           "<b>" + esc(placeLabel(p.ad, p.tur || "aday")) + "</b><br/>" +
-          "Tür: " + esc(p.tur) + " · Alan: " + fmtInt(p.alan_m2) + " m² (güvenli: " + fmtInt(p.guvenli_m2) + " m²)<br/>" +
+          "Tür: " + esc(turLabel(p.tur)) + " · Alan: " + fmtInt(p.alan_m2) + " m² (güvenli: " + fmtInt(p.guvenli_m2) + " m²)<br/>" +
           "Eğim: " + fmtDec(p.egim_derece, 1) + "° · Deniz erişimi: " + (p.deniz_erisim ? "Evet" : "Hayır") + "<br/>" +
           "Dayanıklılık: <b>" + fmtPct(p.dayaniklilik, 1) + "</b> · Kapsanan talep: " + fmtPct(p.kapsanan_talep_orani, 1) + "<br/>" +
           "Yola erişim: " + (p.yola_erisim ? "Var" : "Yok")
@@ -369,12 +413,97 @@
         var p = feat.properties || {};
         layer.bindPopup(
           "<b>Bina (OSM " + esc(p.osm_id) + ")</b><br/>" +
-          "Kat: " + esc(p.kat) + " (" + esc(p.kat_kaynak) + ") · Yükseklik tahmin: " + fmtDec(p.yukseklik_m, 1) + " m<br/>" +
+          "Kat: " + esc(p.kat) + " (" + esc(katKaynakLabel(p.kat_kaynak)) + ") · Yükseklik tahmin: " + fmtDec(p.yukseklik_m, 1) + " m<br/>" +
           "Yıkılma olasılığı (55 senaryo): <b>" + fmtPct(p.p_yikilma_ort, 2) + "</b><br/>" +
           "Yıkılma olasılığı (yalnız M7,6): <b>" + fmtPct(p.p_yikilma_m76, 2) + "</b>"
         );
       }
     }).addTo(groups.bina);
+  }
+
+  function drawSahaEnerjiSites(sites) {
+    groups.sahaEnerji.clearLayers();
+    if (!Array.isArray(sites) || !sites.length) return;
+    sites.forEach(function (s, idx) {
+      var rank = s.sira != null ? Number(s.sira) : (idx + 1);
+      var isTop10 = rank <= 10;
+      var m = L.circleMarker([s.lat, s.lon], {
+        renderer: canvasRenderer,
+        radius: isTop10 ? 6.5 : 3.8,
+        color: isTop10 ? "#991b1b" : "#f59e0b",
+        weight: isTop10 ? 2 : 1,
+        fillColor: isTop10 ? "#dc2626" : "#fbbf24",
+        fillOpacity: isTop10 ? 0.9 : 0.65
+      });
+      m.bindPopup(
+        "<b>SENTETİK Saha Öncelik #" + esc(rank) + "</b> (" + esc(s.saha_id || ("S" + rank)) + ")<br/>" +
+        "<span style='color:#fbbf24;'><b>SENTETİK:</b> Gerçek operatör sahası değil, nüfusa göre üretildi.</span><br/>" +
+        "Tahmini nüfus: <b>" + fmtInt(s.nufus) + "</b> kişi<br/>" +
+        (s.fiziksel_saglam_pay != null ? "Fiziksel sağlam olasılık: <b>" + fmtPct(s.fiziksel_saglam_pay, 1) + "</b><br/>" : "") +
+        (s.yakit_erisim_pay != null ? "Yakıt aracı erişimi: <b>" + fmtPct(s.yakit_erisim_pay, 1) + "</b><br/>" : "") +
+        (s.kazanc_esdeger_kisi_72s != null ? "72s jeneratör kazancı: <b>+" + fmtInt(s.kazanc_esdeger_kisi_72s) + "</b> eşd. kişi (Hazus ankrajsız TM)" : "")
+      );
+      m.addTo(groups.sahaEnerji);
+    });
+  }
+
+  function ensureSahaEnerjiLoadedAndRender() {
+    var slug = state.district;
+    var note = document.getElementById("sahaEnerjiNote");
+    var core = getCore();
+    if (core && core.saha_enerji) {
+      renderSahaEnerji(core);
+      if (document.getElementById("chkSahaEnerji").checked) map.addLayer(groups.sahaEnerji);
+      return Promise.resolve(core.saha_enerji);
+    }
+    if (state.sahaEnerjiCache[slug]) {
+      drawSahaEnerjiSites(state.sahaEnerjiCache[slug]);
+      if (document.getElementById("chkSahaEnerji").checked) map.addLayer(groups.sahaEnerji);
+      if (note) note.textContent = "(" + fmtInt(state.sahaEnerjiCache[slug].length) + " saha · ilk 10 kırmızı)";
+      return Promise.resolve(state.sahaEnerjiCache[slug]);
+    }
+    if (note) note.textContent = "(yükleniyor...)";
+    return loadScriptOnce("data/istanbul/" + slug + "/motor_ip27.js")
+      .then(function () {
+        if (state.district !== slug) return null;
+        var motor = (window.__IST_MOTOR_IP27 || {})[slug];
+        if (!motor) {
+          if (note) note.textContent = "(veri bulunamadı)";
+          return null;
+        }
+        var ranked = [];
+        if (window.IP27Engine && typeof window.IP27Engine.evaluateOperatorSites === "function") {
+          var sampleCsv = window.IP27Engine.buildSampleOperatorCsv(motor);
+          var parsed = window.IP27Engine.parseOperatorCsv(sampleCsv);
+          var ev = window.IP27Engine.evaluateOperatorSites(motor, parsed.sites, {
+            electricMode: "elektrik_pga_essm_ankrajsiz_tm",
+            nGen: 10
+          });
+          ranked = ev.allSitesRanked || [];
+        } else if (motor.saha && Array.isArray(motor.saha.lat)) {
+          for (var i = 0; i < motor.saha.lat.length; i++) {
+            ranked.push({
+              saha_id: "SENTETIK_" + String(i + 1),
+              lat: Number(motor.saha.lat[i]),
+              lon: Number(motor.saha.lon[i]),
+              nufus: Math.round(Number((motor.saha.nufus || [])[i]) || 0)
+            });
+          }
+          ranked.sort(function (a, b) { return b.nufus - a.nufus; });
+          ranked.forEach(function (x, k) { x.sira = k + 1; });
+        }
+        state.sahaEnerjiCache[slug] = ranked;
+        drawSahaEnerjiSites(ranked);
+        if (document.getElementById("chkSahaEnerji").checked) {
+          map.addLayer(groups.sahaEnerji);
+        }
+        if (note) note.textContent = "(" + fmtInt(ranked.length) + " saha · ilk 10 kırmızı)";
+        return ranked;
+      })
+      .catch(function () {
+        if (note) note.textContent = "(yükleme hatası)";
+        return null;
+      });
   }
 
   function renderSahaEnerji(core) {
@@ -383,16 +512,20 @@
     var row = document.getElementById("rowSahaEnerji");
     var note = document.getElementById("sahaEnerjiNote");
 
+    chk.disabled = false;
+    row.classList.remove("disabled");
+
     if (!core || !core.saha_enerji) {
-      chk.checked = false;
-      chk.disabled = true;
-      row.classList.add("disabled");
-      note.textContent = "(gba_k075 web dışa aktarımında yok; ip27 özeti panelde)";
+      var cached = state.sahaEnerjiCache[state.district];
+      if (cached) {
+        drawSahaEnerjiSites(cached);
+        note.textContent = "(" + fmtInt(cached.length) + " saha · ilk 10 kırmızı)";
+      } else {
+        note.textContent = "(açınca yüklenir · ilk 10 kırmızı)";
+      }
       return;
     }
 
-    chk.disabled = false;
-    row.classList.remove("disabled");
     note.textContent = "(SENTETİK: gerçek operatör sahaları değil)";
     L.geoJSON(core.saha_enerji, {
       renderer: canvasRenderer,
@@ -421,6 +554,151 @@
         );
       }
     }).addTo(groups.sahaEnerji);
+  }
+
+  function decodeTierMask(mask) {
+    var names = [];
+    if (mask & 1) names.push("Olası");
+    if (mask & 2) names.push("Kötü");
+    if (mask & 4) names.push("Çok Kötü");
+    if (mask & 8) names.push("En Kötü");
+    return names;
+  }
+
+  function ensureSeviye1Loaded() {
+    if (window.__IST_SEVIYE1) return Promise.resolve(window.__IST_SEVIYE1);
+    return loadScriptOnce("data/istanbul/seviye1_paket.js")
+      .then(function () {
+        if (typeof window.__ONPLAN_ON_DATA_READY === "function") {
+          window.__ONPLAN_ON_DATA_READY(state.district, "seviye1");
+        }
+        return window.__IST_SEVIYE1 || null;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  function renderG46DepoLayer() {
+    groups.g46Depo.clearLayers();
+    var statusEl = document.getElementById("g46DepoStatus");
+    var reachEl = document.getElementById("g46DepoReachNote");
+    var hintEl = document.getElementById("g46DepoTimeHint");
+    var pkt = window.__IST_SEVIYE1;
+    var g46All = pkt && pkt.G46_harita && pkt.G46_harita.ilceler;
+    var dObj = g46All && g46All[state.district];
+    if (!dObj) {
+      if (statusEl) statusEl.textContent = "(yükleniyor...)";
+      return;
+    }
+
+    // Okabe-Ito renk körlüğü uyumlu G46 noktaları: [i, osm, ad, tur, lat, lon, saglam, mask]
+    (dObj.noktalar || []).forEach(function (pt) {
+      var osm = pt[1], ad = pt[2], tur = pt[3], lat = pt[4], lon = pt[5], sag = pt[6], mask = pt[7];
+      var tiers = decodeTierMask(mask);
+      var cnt = tiers.length;
+      var fill = "#CC79A7";
+      var roleLbl = "Koşullu (ağır kademe)";
+      if (cnt === 4) {
+        fill = "#009E73";
+        roleLbl = "Çekirdek (4/4 kademe)";
+      } else if (cnt === 3) {
+        fill = "#56B4E9";
+        roleLbl = "Sık seçilen (3/4 kademe)";
+      } else if (mask === 1) {
+        fill = "#0072B2";
+        roleLbl = "Yalnız Olası kademe";
+      } else if (cnt === 0 && sag) {
+        fill = "#22c55e";
+        roleLbl = "Sağlam plan uzlaşma noktası";
+      }
+      var marker = L.circleMarker([lat, lon], {
+        renderer: canvasRenderer,
+        radius: sag ? 8 : 5.5,
+        color: sag ? "#fde047" : "#0f172a",
+        weight: sag ? 2.6 : 1.2,
+        fillColor: fill,
+        fillOpacity: sag ? 0.92 : 0.78
+      });
+      marker.bindPopup(
+        "<b>" + (sag ? "★ G46 Sağlam Plan Noktası" : "G46 Koşullu Aday") + "</b><br/>" +
+        esc(placeLabel(ad, tur)) + " (" + esc(turLabel(tur)) + ")<br/>" +
+        "OSM ID: <code>" + esc(osm != null ? osm : "—") + "</code><br/>" +
+        "Sınıf: <b>" + esc(roleLbl) + "</b><br/>" +
+        "Seçildiği kademeler: <b>" + esc(tiers.length ? tiers.join(", ") : "Yalnız sağlam plan") + "</b><br/>" +
+        "<small>Ayar: e0275_k8000 (hazus_k3500'te fark ≤ 2 p) · SENTETİK</small>"
+      );
+      marker.addTo(groups.g46Depo);
+    });
+
+    // G46b 1..state.depoN depo işaretçileri
+    var nDepo = Math.max(1, Math.min(3, Number(state.depoN) || 3));
+    var deps = (dObj.depolar || []).slice(0, nDepo);
+    var g35v = (dObj.g35_varis || {})[String(nDepo)] || null;
+    deps.forEach(function (dp) {
+      var er = dp.erisim || [];
+      var icon = L.divIcon({
+        className: "cow-num-icon",
+        html: '<div class="depo-badge">D' + esc(dp.n) + "</div>",
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+      var m = L.marker([dp.lat, dp.lon], { icon: icon });
+      m.bindPopup(
+        "<b>Ön Konuşlu COW Deposu D" + esc(dp.n) + " (G46b)</b><br/>" +
+        esc(placeLabel(dp.ad, dp.tur)) + " (" + esc(turLabel(dp.tur)) + ")<br/>" +
+        "OSM ID: <code>" + esc(dp.osm != null ? dp.osm : "—") + "</code><br/>" +
+        "Kademeli erişim (" + esc(dp.n) + " depo): Olası <b>" + fmtPct(er[0], 1) +
+        "</b> · En Kötü <b>" + fmtPct(er[3], 1) + "</b><br/>" +
+        "Sağlam ağ ort. mesafe: <b>" + fmtInt(dp.ort_m) + " m</b><br/>" +
+        (g35v ? "G35 tahmini varış (≤20 km): medyan <b>" + fmtDec(g35v[0], 2) + " sa</b> (p90: " + fmtDec(g35v[1], 2) + " sa)<br/>" : "") +
+        "<small>Depo ve süreler VARSAYIM · sahalar SENTETİK</small>"
+      );
+      m.addTo(groups.g46Depo);
+    });
+
+    var activeDep = deps[deps.length - 1];
+    if (statusEl) {
+      statusEl.textContent = "(" + fmtInt((dObj.noktalar || []).length) + " nokta · " + nDepo + " depo)";
+    }
+    if (reachEl && activeDep && activeDep.erisim) {
+      reachEl.textContent = "En kötü erişim: " + fmtPct(activeDep.erisim[3], 1);
+    }
+    if (hintEl && activeDep) {
+      hintEl.textContent =
+        "G46b " + nDepo + " depo ort. " + fmtInt(activeDep.ort_m) + " m" +
+        (g35v ? " · G35 varış medyan " + fmtDec(g35v[0], 2) + " sa (p90: " + fmtDec(g35v[1], 2) + " sa) [VARSAYIM]" : "");
+    }
+  }
+
+  function ensureG46DepoLoadedAndRender() {
+    var statusEl = document.getElementById("g46DepoStatus");
+    if (window.__IST_SEVIYE1) {
+      renderG46DepoLayer();
+      if (document.getElementById("chkG46Depo").checked) map.addLayer(groups.g46Depo);
+      return Promise.resolve(window.__IST_SEVIYE1);
+    }
+    if (statusEl) statusEl.textContent = "(yükleniyor...)";
+    return ensureSeviye1Loaded().then(function (pkt) {
+      if (!pkt) {
+        if (statusEl) statusEl.textContent = "(yükleme hatası)";
+        return null;
+      }
+      renderG46DepoLayer();
+      if (document.getElementById("chkG46Depo").checked) map.addLayer(groups.g46Depo);
+      return pkt;
+    });
+  }
+
+  function setDepoN(n) {
+    state.depoN = Math.max(1, Math.min(3, Number(n) || 3));
+    document.querySelectorAll("[data-depo-n]").forEach(function (btn) {
+      if (Number(btn.getAttribute("data-depo-n")) === state.depoN) btn.classList.add("active");
+      else btn.classList.remove("active");
+    });
+    if (document.getElementById("chkG46Depo").checked) {
+      ensureG46DepoLoadedAndRender();
+    }
   }
 
   function findAdayByOsmId(core, osmId) {
@@ -790,7 +1068,7 @@
 
     // G21: 4 ilçe karşılaştırma tablosu (yalnız manifest enerji_taramasi_4ilce JSON'undan)
     var sweepAll = (window.__IST_MANIFEST || {}).enerji_taramasi_4ilce || {};
-    var sweepKey = isR600 ? "enerji0.275_r1000" : activeKey;
+    var sweepKey = isR600 ? activeKey.replace("_r600", "_r1000") : activeKey;
     var labels = { bakirkoy: "Bakırköy", fatih: "Fatih", zeytinburnu: "Zeytinburnu", avcilar: "Avcılar" };
     if (fourEl && Object.keys(sweepAll).length) {
       var diffs = [];
@@ -882,7 +1160,7 @@
       svg.push(
         '<rect class="cow-bar" data-bar-cow="' + r.cow + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) +
         '" width="' + barW.toFixed(1) + '" height="' + Math.max(2, bh).toFixed(1) + '" rx="3" fill="' + fill + '">' +
-        "<title>#" + r.cow + " (" + esc(r.ad || r.tur || "") + "): " + fmtInt(r.karsilanan_kisi) +
+        "<title>#" + r.cow + " (" + esc(placeLabel(r.ad, r.tur)) + "): " + fmtInt(r.karsilanan_kisi) +
         " kişi · Kümülatif pay: " + fmtPct(r.kumulatif_pay, 1) + "</title></rect>"
       );
       svg.push(
@@ -1136,8 +1414,22 @@
     if (document.getElementById("chkAday").checked) map.addLayer(groups.aday);
     else map.removeLayer(groups.aday);
 
-    if (document.getElementById("chkSahaEnerji").checked) map.addLayer(groups.sahaEnerji);
-    else map.removeLayer(groups.sahaEnerji);
+    var chkSaha = document.getElementById("chkSahaEnerji");
+    if (chkSaha && chkSaha.checked) {
+      ensureSahaEnerjiLoadedAndRender();
+    } else {
+      map.removeLayer(groups.sahaEnerji);
+    }
+
+    var chkG46 = document.getElementById("chkG46Depo");
+    var g46Box = document.getElementById("g46DepoBox");
+    if (chkG46 && chkG46.checked) {
+      if (g46Box) g46Box.style.display = "flex";
+      ensureG46DepoLoadedAndRender();
+    } else {
+      if (g46Box) g46Box.style.display = "none";
+      map.removeLayer(groups.g46Depo);
+    }
 
     var chkSokak = document.getElementById("chkIlkSokaklar");
     if (chkSokak && chkSokak.checked) {
@@ -1273,10 +1565,13 @@
     groups.bina.clearLayers();
     groups.ilkSokaklar.clearLayers();
     groups.yol.clearLayers();
+    groups.sahaEnerji.clearLayers();
+    groups.g46Depo.clearLayers();
     document.getElementById("chkBina").checked = false;
     map.removeLayer(groups.bina);
 
     var loading = document.getElementById("loadingBanner");
+    loading.textContent = "İlçe verisi yükleniyor...";
     loading.style.display = "block";
     document.getElementById("districtSel").value = slug;
 
@@ -1310,6 +1605,9 @@
         if (typeof window.__ONPLAN_ON_DATA_READY === "function") {
           window.__ONPLAN_ON_DATA_READY(slug, "core");
         }
+
+        // Seviye-1 etkileşimli veri paketini kritik ilk yükten sonra arka planda tembel yükle
+        ensureSeviye1Loaded();
 
         if (state.pendingScrollDogrulama) {
           state.pendingScrollDogrulama = false;
@@ -1427,30 +1725,52 @@
     });
   });
 
-  ["chkPlanSebeke", "chkPlanKapsama", "chkYol", "chkMahalle", "chkAday", "chkBina", "chkSahaEnerji", "chkIlkSokaklar"].forEach(function (id) {
+  ["chkPlanSebeke", "chkPlanKapsama", "chkYol", "chkMahalle", "chkAday", "chkBina", "chkSahaEnerji", "chkG46Depo", "chkIlkSokaklar"].forEach(function (id) {
     document.getElementById(id).addEventListener("change", syncLayerVisibility);
   });
 
+  document.querySelectorAll("[data-depo-n]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setDepoN(Number(btn.getAttribute("data-depo-n")));
+    });
+  });
+
+  function syncModeSelectOption(key) {
+    var modeSel = document.getElementById("ip14ModeSel");
+    if (!modeSel) return;
+    var stdKeys = ["enerji0.275_r1000", "enerji0.0_r1000", "enerji0.275_r600", "enerji0.0_r600"];
+    if (stdKeys.indexOf(key) !== -1) {
+      modeSel.value = key;
+      return;
+    }
+    if (typeof modeSel.querySelector === "function" && typeof document.createElement === "function" && typeof modeSel.appendChild === "function") {
+      var dynOpt = modeSel.querySelector('option[data-dyn-energy="1"]');
+      if (!dynOpt) {
+        dynOpt = document.createElement("option");
+        dynOpt.setAttribute("data-dyn-energy", "1");
+        modeSel.appendChild(dynOpt);
+      }
+      var eSel = document.getElementById("ip14EnergySel");
+      var lbl = eSel && eSel.options && eSel.selectedIndex >= 0 ? eSel.options[eSel.selectedIndex].textContent : key;
+      dynOpt.value = key;
+      dynOpt.textContent = "r = 1 km · " + lbl;
+      modeSel.value = key;
+    }
+  }
+
   document.getElementById("ip14ModeSel").addEventListener("change", function (e) {
     state.ip14Mode = e.target.value;
-    if (state.ip14Mode === "enerji0.275_r1000" || state.ip14Mode === "enerji0.0_r1000") {
-      state.ip14Energy = state.ip14Mode;
-      var eSel = document.getElementById("ip14EnergySel");
-      if (eSel) eSel.value = state.ip14Energy;
-    }
+    var energyBase = state.ip14Mode.replace("_r600", "_r1000");
+    state.ip14Energy = energyBase;
+    var eSel = document.getElementById("ip14EnergySel");
+    if (eSel) eSel.value = energyBase;
     renderIp14Card(getCore());
   });
 
   document.getElementById("ip14EnergySel").addEventListener("change", function (e) {
     state.ip14Energy = e.target.value;
-    if (state.ip14Mode && state.ip14Mode.indexOf("_r600") !== -1) {
-      state.ip14Mode = "enerji0.275_r1000";
-      document.getElementById("ip14ModeSel").value = state.ip14Mode;
-    }
-    if (state.ip14Energy === "enerji0.0_r1000" || state.ip14Energy === "enerji0.275_r1000") {
-      state.ip14Mode = state.ip14Energy;
-      document.getElementById("ip14ModeSel").value = state.ip14Mode;
-    }
+    state.ip14Mode = state.ip14Energy;
+    syncModeSelectOption(state.ip14Energy);
     renderIp14Card(getCore());
   });
 
@@ -1489,6 +1809,7 @@
       aday: "chkAday",
       bina: "chkBina",
       sahaEnerji: "chkSahaEnerji",
+      g46Depo: "chkG46Depo",
       ilkSokaklar: "chkIlkSokaklar"
     };
     Object.keys(mapIds).forEach(function (k) {
@@ -1511,6 +1832,7 @@
       aday: document.getElementById("chkAday").checked,
       bina: document.getElementById("chkBina").checked,
       sahaEnerji: document.getElementById("chkSahaEnerji").checked,
+      g46Depo: document.getElementById("chkG46Depo").checked,
       ilkSokaklar: document.getElementById("chkIlkSokaklar").checked
     };
   }
@@ -1553,6 +1875,9 @@
     getYol: getYol,
     getSokak: getSokak,
     ensureSokakLoaded: ensureSokakLoadedAndRender,
+    ensureSahaEnerjiLoaded: ensureSahaEnerjiLoadedAndRender,
+    ensureSeviye1Loaded: ensureSeviye1Loaded,
+    setDepoN: setDepoN,
     loadDistrict: loadDistrict,
     setScen: setScen,
     setCowN: setCowN,

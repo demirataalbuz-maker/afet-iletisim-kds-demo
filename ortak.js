@@ -23,7 +23,7 @@
       label: "Ön Plan",
       href: "onplan.html",
       ready: true,
-      title: "İstanbul 4 ilçe deprem öncesi COW ve enerji planı (gba_k075)"
+      title: "İstanbul 4 ilçe deprem öncesi COW ve enerji planı"
     },
     {
       id: "depremani",
@@ -101,7 +101,7 @@
     },
     {
       baslik: "Uydu hasar denemesi tek bölgede sınandı",
-      metin: "Hazır derin öğrenme modeliyle yapılan 2. uydu denemesi yalnız K.Maraş'ta kör test edildi; Adıyaman kör testi henüz yapılmadı ve backhaul/iletim ağı model dışıdır."
+      metin: "Hazır derin öğrenme modeliyle yapılan 2. uydu denemesi yalnız K.Maraş'ta kör test edildi; Adıyaman kör testi henüz yapılmadı ve iletim ağı (baz istasyonu geri bağlantısı) model dışıdır."
     }
   ];
 
@@ -264,6 +264,92 @@
     return /cemetery|grave_yard/i.test(String(tur || "")) || /mezarl/i.test(String(ad || ""));
   }
 
+  var SLIP_TR = {
+    "dextral": "Sağ yanal",
+    "sinistral": "Sol yanal",
+    "normal": "Normal",
+    "reverse": "Ters fay",
+    "strike-slip": "Doğrultu atımlı",
+    "strike_slip": "Doğrultu atımlı",
+    "dextral-normal": "Sağ yanal–normal",
+    "sinistral-normal": "Sol yanal–normal",
+    "dextral-reverse": "Sağ yanal–ters",
+    "sinistral-reverse": "Sol yanal–ters",
+    "subduction_thrust": "Dalma-batma itkisi",
+    "subduction-thrust": "Dalma-batma itkisi",
+    "point": "Nokta kaynak"
+  };
+
+  function slipLabel(slip) {
+    if (!slip) return "—";
+    var k = String(slip).trim().toLowerCase();
+    return SLIP_TR[k] || String(slip);
+  }
+
+  var HIGHWAY_TR = {
+    "residential": "mahalle içi",
+    "secondary": "ikincil cadde",
+    "secondary_link": "ikincil bağlantı yolu",
+    "primary": "ana cadde",
+    "primary_link": "ana cadde bağlantısı",
+    "tertiary": "ara cadde",
+    "tertiary_link": "ara cadde bağlantısı",
+    "trunk": "ana arter",
+    "trunk_link": "ana arter bağlantısı",
+    "motorway": "otoyol",
+    "motorway_link": "otoyol bağlantısı",
+    "service": "servis yolu",
+    "unclassified": "ara sokak",
+    "living_street": "yaya öncelikli sokak",
+    "pedestrian": "yaya yolu",
+    "footway": "yaya patikası",
+    "cycleway": "bisiklet yolu",
+    "track": "toprak yol",
+    "path": "patika",
+    "2111-highways": "otoyol / ana yol",
+    "21120-primary road": "ana cadde",
+    "21121-secondary road": "ikincil cadde",
+    "21122-local road": "mahalle yolu",
+    "21124-cart track": "toprak yol",
+    "997-not applicable": "sınıflandırılmamış yol"
+  };
+
+  function highwayLabel(hw) {
+    if (!hw) return "yol";
+    var k = String(hw).trim().toLowerCase();
+    return HIGHWAY_TR[k] || String(hw);
+  }
+
+  var MOUNT_TR = {
+    "rooftop_candidate": "Çatı adayı",
+    "openspace": "Açık alan",
+    "open_space": "Açık alan",
+    "arterialhub": "Ana arter düğümü",
+    "arterial_hub": "Ana arter düğümü",
+    "ground_tower": "Zemin kulesi",
+    "tower": "Kule",
+    "pole": "Direk üstü",
+    "street_pole": "Direk üstü"
+  };
+
+  function mountLabel(m) {
+    if (!m) return "—";
+    var k = String(m).trim().toLowerCase();
+    return MOUNT_TR[k] || String(m);
+  }
+
+  var SOURCE_FORMAT_TR = {
+    "district_pga_json": "İlçe PGA JSON",
+    "geojson_station_pct_g": "GeoJSON istasyon (%g)",
+    "geojson_station_g": "GeoJSON istasyon (g)"
+  };
+
+  function sourceFormatLabel(f) {
+    if (!f) return "—";
+    var k = String(f).trim().toLowerCase();
+    return SOURCE_FORMAT_TR[k] || String(f);
+  }
+
   global.ORTAK = {
     PROJECT_NAME: PROJECT_NAME,
     MODES: MODES,
@@ -271,6 +357,10 @@
     GLOSSARY_ITEMS: GLOSSARY_ITEMS,
     LIMITS_ITEMS: LIMITS_ITEMS,
     OSM_TUR_TR: OSM_TUR_TR,
+    SLIP_TR: SLIP_TR,
+    HIGHWAY_TR: HIGHWAY_TR,
+    MOUNT_TR: MOUNT_TR,
+    SOURCE_FORMAT_TR: SOURCE_FORMAT_TR,
     escapeHtml: escapeHtml,
     renderTopBar: renderTopBar,
     renderWarnBox: renderWarnBox,
@@ -284,6 +374,10 @@
     sourceTagHtml: sourceTagHtml,
     turLabel: turLabel,
     placeLabel: placeLabel,
-    isCemetery: isCemetery
+    isCemetery: isCemetery,
+    slipLabel: slipLabel,
+    highwayLabel: highwayLabel,
+    mountLabel: mountLabel,
+    sourceFormatLabel: sourceFormatLabel
   };
 })(typeof window !== "undefined" ? window : globalThis);

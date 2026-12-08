@@ -16,8 +16,9 @@
       <div class="page-hero-kicker">&#9679; Mod 3 · Bağımsız ve Dürüst Doğrulama Karnesi</div>
       <h1>Neyi Test Ettik, Ne Tuttu, Ne Tutmadı?</h1>
       <p class="page-hero-lead">
-        Bu sayfa projenin tüm sınamalarını tek yerde toplar: başarısız çıkan ilk uydu denemesi, uydu yokken yazı-tura düzeyinde
-        kalan kör bölgeler ve Adıyaman saha sınamasındaki sapmalar dahil tüm sonuçlar kaynak dosyalarıyla birlikte açıktır.
+        Bu sayfa projenin tüm sınamalarını ve mühendislik sağlamlaştırma kontrollerini tek yerde toplar: başarısız çıkan ilk
+        uydu denemesi, uydu yokken yazı-tura düzeyinde kalan kör bölgeler, Antakya referans etiketi uyarısı, Adıyaman saha
+        sınamasındaki sapmalar ve kışın bilimsel olarak elenen güneş+akü seçeneği dahil tüm bulgular kaynak dosyalarıyla açıktır.
       </p>
       <div class="page-cta-row">
         <a class="page-btn page-btn--primary" href="onplan.html">1. İstanbul Ön Plan →</a>
@@ -59,15 +60,16 @@
           <h3 style="font-size:13.5px;margin-bottom:8px;color:var(--cyan);">Bina Hasarı Sıralaması (Uydu Öncesi vs Uydu Sonrası)</h3>
           <div class="page-table-wrap" id="subat6BinaWrap"></div>
           <p id="subat6BinaNote" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45;"></p>
+          <div id="subat6AntakyaWarn" style="margin-top:8px;"></div>
         </div>
         <div>
-          <h3 style="font-size:13.5px;margin-bottom:8px;color:var(--cyan);">Yol Kapanma Tahmini (Üst Sınır vs Uçtan Uca)</h3>
+          <h3 style="font-size:13.5px;margin-bottom:8px;color:var(--cyan);">Yol Kapanma Tahmini (Geometri Tavanı vs Uçtan Uca)</h3>
           <div class="page-table-wrap" id="subat6YolWrap"></div>
           <p id="subat6YolNote" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45;"></p>
         </div>
       </div>
       <div style="margin-top:6px;">
-        <h3 style="font-size:13.5px;margin-bottom:8px;color:var(--cyan);">Tahliye Kamp Erişimi ve COW Hasar Ablasyonu</h3>
+        <h3 style="font-size:13.5px;margin-bottom:8px;color:var(--cyan);">Tahliye Kamp Erişimi ve COW Bileşen Ayrıştırması</h3>
         <div class="page-table-wrap" id="subat6TahliyeWrap"></div>
         <p id="subat6TahliyeNote" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45;"></p>
       </div>
@@ -85,10 +87,41 @@
       </div>
     </section>
 
-    <!-- 5. Simülatör 4 Tarihi Deprem Geri Testi -->
+    <!-- 5. Mühendislik Sağlamlaştırma ve Varsayım Karnesi (G43 + G42 + G32-G35) -->
+    <section class="page-section" aria-label="Mühendislik sağlamlaştırma ve varsayım karnesi">
+      <div class="page-section-head">
+        <h2>5. Mühendislik Sağlamlaştırma ve Varsayım Karnesi (G43 · G42 · G32–G35)</h2>
+        <span class="ortak-src-tag">g43_ozet.json · g42_ozet_kor.json · cagatay/g32–g35</span>
+      </div>
+
+      <!-- 5a. G43 Sobol Duyarlılık Tornado -->
+      <div>
+        <h3 class="eng-subhead">5a. Hangi Varsayım Sonucu Belirliyor? (G43 Küresel Duyarlılık · Bakırköy Sobol &amp; 72s Akü Kontrolü)</h3>
+        <div class="page-grid-2">
+          <div class="svg-box" id="g43TornadoBox"></div>
+          <article class="story-card" id="g43NarrativeBox"></article>
+        </div>
+      </div>
+
+      <!-- 5b. G42 Uzamsal Korelasyon Kuyruk Etkisi -->
+      <div style="margin-top:6px;">
+        <h3 class="eng-subhead">5b. Binalar Birlikte Yıkılırsa Kuyruk Ne Olur? (G42 Uzamsal Korelasyon Kuyruk Etkisi)</h3>
+        <div class="eng-kpi-strip" id="g42SummaryStrip"></div>
+        <div class="page-table-wrap" id="g42TableWrap"></div>
+        <p id="g42Note" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45;"></p>
+      </div>
+
+      <!-- 5c. G32 / G33 / G34 / G35 Telekom ve Enerji Gerçeklik Kutusu -->
+      <div style="margin-top:6px;">
+        <h3 class="eng-subhead">5c. Telekom ve Enerji Gerçeklik Kutusu (G32 · G33 · G34 · G35)</h3>
+        <div class="page-grid-4" id="telekomGerceklikGrid"></div>
+      </div>
+    </section>
+
+    <!-- 6. Simülatör 4 Tarihi Deprem Geri Testi -->
     <section class="page-section" aria-label="Simülatör tarihi deprem geri testi">
       <div class="page-section-head">
-        <h2>5. Sarsıntı Simülatörü Geri Testi (4 Tarihi Türkiye Depremi)</h2>
+        <h2>6. Sarsıntı Simülatörü Geri Testi (4 Tarihi Türkiye Depremi)</h2>
         <span class="ortak-src-tag">outputs/stepSIM_backtest.json</span>
       </div>
       <div class="page-table-wrap" id="simBacktestWrap"></div>
@@ -98,10 +131,10 @@
       </p>
     </section>
 
-    <!-- 6. Sınırlar ve Kısa Sözlük -->
+    <!-- 7. Sınırlar ve Kısa Sözlük -->
     <section class="page-section" aria-label="Sınırlar ve terimler">
       <div class="page-section-head">
-        <h2>6. Sınırlar ve Kısa Terim Sözlüğü</h2>
+        <h2>7. Sınırlar ve Kısa Terim Sözlüğü</h2>
         <span class="ortak-pill ortak-pill--warn">Açık Varsayımlar</span>
       </div>
       <div id="limitsContainer"></div>

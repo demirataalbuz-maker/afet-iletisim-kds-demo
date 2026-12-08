@@ -323,7 +323,7 @@
 
     // Baz istasyonu vekili (OpenCelliD: MMI >= VIII ve MMI >= VII içinde kalan açık-veri sahaları)
     var cellSites = (DATA.cells && DATA.cells.sites) || [];
-    var cellsMmi8 = 0, cellsMmi7 = 0, tcellMmi8 = 0;
+    var cellsMmi8 = 0, cellsMmi7 = 0;
     var impactedCellFeatures = [];
     for (var ci = 0; ci < cellSites.length; ci++) {
       var cs = cellSites[ci]; // [lon, lat, n_cells, op_a_cells]
@@ -336,7 +336,6 @@
         var is8 = cmmi >= 7.5;
         if (is8) {
           cellsMmi8++;
-          if (cs[3] > 0) tcellMmi8++;
         }
         if (impactedCellFeatures.length < 4000) {
           impactedCellFeatures.push({
@@ -348,13 +347,12 @@
       }
     }
 
-    // Kaba COW göstergesi (vekil):
-    // config.py kapasite modeli: 1 COW ≈ 18.000 eşdeğer nüfus (3x1200x0,75 / 0,15 eşzamanlılık).
+    // Kaba COW göstergesi (vekil — G33/G38 kapasite bandı: 1.700–3.500 kişi/COW [VARSAYIM]):
     // MMI >= VIII maruz nüfusunun %15-%45'lik hizmet boşluğu aralığı varsayımıyla (kaba gösterge, aralık).
     var popMmi8Plus = popByMmi[8] + popByMmi[9] + popByMmi[10];
     var popMmi7Plus = popByMmi[7] + popMmi8Plus;
-    var cowLo = popMmi8Plus > 5000 ? Math.max(1, Math.round((popMmi8Plus * 0.15) / 18000)) : (popMmi7Plus > 25000 ? 1 : 0);
-    var cowHi = popMmi8Plus > 5000 ? Math.max(cowLo + 1, Math.round((popMmi8Plus * 0.45) / 18000)) : (popMmi7Plus > 25000 ? Math.max(2, Math.round((popMmi7Plus * 0.08) / 18000)) : 0);
+    var cowLo = popMmi8Plus > 5000 ? Math.max(1, Math.round((popMmi8Plus * 0.15) / 3500)) : (popMmi7Plus > 25000 ? 1 : 0);
+    var cowHi = popMmi8Plus > 5000 ? Math.max(cowLo + 1, Math.round((popMmi8Plus * 0.45) / 1700)) : (popMmi7Plus > 25000 ? Math.max(2, Math.round((popMmi7Plus * 0.08) / 1700)) : 0);
 
     // İsteğe bağlı PAGER Türkiye can kaybı aralığı (varsayılanda kapalı katman)
     var pager = ENG.pagerTurkeyFatality(popByMmi);
@@ -408,7 +406,6 @@
       affectedPlaces: affectedPlaces,
       cellsMmi8: cellsMmi8,
       cellsMmi7: cellsMmi7,
-      tcellMmi8: tcellMmi8,
       impactedCellFeatures: impactedCellFeatures,
       cowRange: [cowLo, cowHi],
       pager: pager,
@@ -634,11 +631,38 @@
   }
 
   // ---- 5. İstatistik Paneli (SİM3) ve Geri Test Paneli (SİM4) ----
+  var IST_DISTRICT_NAMES = {
+    bakirkoy: "Bakırköy",
+    fatih: "Fatih",
+    zeytinburnu: "Zeytinburnu",
+    avcilar: "Avcılar"
+  };
+
+  function syncIstanbulBannerDistrict(distSlug, deepHref) {
+    var distSelEl = document.getElementById("istPlanDistrictSel");
+    var slug = distSlug || (distSelEl ? distSelEl.value : "bakirkoy");
+    var mat = window.__IST_SCENARIO_MATRIX;
+    var dName = (mat && mat.ilceler && mat.ilceler[slug] && mat.ilceler[slug].ad) || IST_DISTRICT_NAMES[slug] || slug;
+    var titleEl = document.getElementById("istCrossTitle");
+    if (titleEl) {
+      titleEl.textContent = "İstanbul / " + dName + " hazır planı:";
+    }
+    var demoLink = document.getElementById("istCrossDemoLink");
+    if (demoLink) {
+      demoLink.href = "onplan.html?demo=1&ilce=" + encodeURIComponent(slug);
+    }
+    var crossLink = document.getElementById("istCrossLink");
+    if (crossLink) {
+      crossLink.href = deepHref || ("onplan.html?ilce=" + encodeURIComponent(slug));
+    }
+  }
+
   function updateIstanbulBanner() {
     var box = document.getElementById("istanbulCrossBanner");
     var nearIst = state.activePresetId === "istanbul_marmara" ||
       (state.epiLon >= 28.0 && state.epiLon <= 29.6 && state.epiLat >= 40.55 && state.epiLat <= 41.35);
     box.classList.toggle("visible", nearIst);
+    syncIstanbulBannerDistrict();
   }
 
   var _lastIstMatchObs = null;
@@ -651,7 +675,6 @@
     _lastIstMatchOpts = opts || { useMag: true };
 
     var outEl = document.getElementById("istMatchOutput");
-    var crossLink = document.getElementById("istCrossLink");
     var mat = window.__IST_SCENARIO_MATRIX;
     var matcher = window.IST_MATCHER;
     if (!outEl || !mat || !matcher || !obs || !obs.pga_g) return;
@@ -669,12 +692,43 @@
     var distSlug = distSelEl ? distSelEl.value : "bakirkoy";
     var dMeta = mat.ilceler[distSlug] || mat.ilceler.bakirkoy;
 
+    if (res.out_of_library) {
+      var basePlanHref = "onplan.html?ilce=" + encodeURIComponent(distSlug);
+      syncIstanbulBannerDistrict(distSlug, basePlanHref);
+
+      var obsOnlyRows = matcher.DISTRICTS.map(function (slug) {
+        var dm = mat.ilceler[slug];
+        var obsV = obs.pga_g[slug];
+        return "<tr>" +
+          "<td>" + ORTAK.escapeHtml(dm ? dm.ad : slug) + "</td>" +
+          "<td class='tabular-nums'>" + (obsV != null ? ORTAK.fmtDec(obsV, 3) + " g" : "—") + "</td>" +
+          "</tr>";
+      }).join("");
+
+      var reasonTxt = res.max_obs_pga_g < matcher.MIN_SIGNIFICANT_PGA_G
+        ? "İstanbul 4 pilot ilçesinde hesaplanan en yüksek sarsıntı çok zayıf (" + ORTAK.fmtDec(res.max_obs_pga_g, 3) + " g < 0,020 g); bu nedenle 55 Marmara senaryosu eşleştirmesi ve İstanbul COW sıralaması gösterilmiyor."
+        : "Sarsıntı örüntüsü 55 Marmara senaryosu kütüphanesinden uzak (en yakın RMSE_log10 = " + ORTAK.fmtDec(b.rmse_log10_pga, 3) + " > 0,300); yanıltıcı olmamak için İstanbul senaryo/COW eşleşmesi gizlendi.";
+
+      outEl.innerHTML =
+        "<div style='display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;'>" +
+          "<span><b>" + ORTAK.escapeHtml(_lastIstMatchMode) + "</b></span>" +
+          "<span class='ist-badge kutuphane_disi'>" + ORTAK.escapeHtml(res.uncertainty_label_tr) + "</span>" +
+        "</div>" +
+        "<div class='sim-note-muted' style='color:#fecaca;'><strong>Bu deprem İstanbul pilot kütüphanesi dışında.</strong> " + ORTAK.escapeHtml(reasonTxt) + "</div>" +
+        "<table class='sim-table'><thead><tr><th>İstanbul Pilot İlçesi</th><th>Gözlem/Sim PGA</th></tr></thead><tbody>" +
+        obsOnlyRows + "</tbody></table>" +
+        "<div style='display:flex;justify-content:flex-end;margin-top:4px;'>" +
+          "<a class='sim-cross-btn' href='" + ORTAK.escapeHtml(basePlanHref) + "'>İstanbul Ön Planını İncele →</a>" +
+        "</div>";
+      return;
+    }
+
     var deepHref =
       "onplan.html?ilce=" + encodeURIComponent(distSlug) +
       "&senaryo=" + encodeURIComponent(b.id) +
       "&p1=" + encodeURIComponent(res.p_top1.toFixed(4)) +
       "&neff=" + encodeURIComponent(res.n_eff.toFixed(2));
-    if (crossLink) crossLink.href = deepHref;
+    syncIstanbulBannerDistrict(distSlug, deepHref);
 
     var distRows = matcher.DISTRICTS.map(function (slug) {
       var dm = mat.ilceler[slug];
@@ -815,7 +869,7 @@
       (s0.isPointSource
         ? "<strong>Nokta kaynak</strong> (30 km içinde GAF-DB fay izi yok)"
         : ("Kırılma uzunluğu: <strong>" + ORTAK.fmtDec(res.totalRupLenKm, 1) + " km</strong> · " +
-           "WC94: " + ORTAK.fmtDec(ENG.wc94LengthKm(s0.mag), 1) + " km · " + ORTAK.escapeHtml(s0.slip))) +
+           "WC94: " + ORTAK.fmtDec(ENG.wc94LengthKm(s0.mag), 1) + " km · " + ORTAK.escapeHtml(ORTAK.slipLabel(s0.slip)))) +
       " · Seviye: <strong>" + levelTxt + "</strong></span>";
     if (s0.noteTr) {
       srcHtml += "<div class='sim-note-muted' style='margin-top:3px;'>" + ORTAK.escapeHtml(s0.noteTr) + "</div>";
@@ -901,9 +955,9 @@
       var hPct = Math.max(4, Math.round(b.prob * 100));
       return (
         '<div class="pager-col" title="' + b.label + ": " + ORTAK.fmtPct(b.prob, 0) + '">' +
-          '<div style="font-size:8.5px;color:#cbd5e1;">' + (b.prob >= 0.04 ? Math.round(b.prob * 100) + "%" : "") + "</div>" +
+          '<div style="font-size:8.5px;color:#cbd5e1;">' + (b.prob >= 0.04 ? "%" + Math.round(b.prob * 100) : "") + "</div>" +
           '<div class="pager-col-bar" style="height:' + hPct + '%;background:' + colColors[b.alert] + ';"></div>' +
-          '<div class="pager-col-lbl">' + b.label.replace("10.000–100.000", "10k–100k").replace("1.000–10.000", "1k–10k").replace("100–1.000", "100–1k").replace("100.000+", "100k+") + "</div>" +
+          '<div class="pager-col-lbl">' + b.label.replace("10.000–100.000", "10b–100b").replace("1.000–10.000", "1b–10b").replace("100–1.000", "100–1b").replace("100.000+", "100b+") + "</div>" +
         "</div>"
       );
     }).join("");
@@ -938,9 +992,14 @@
 
   // ---- 6. SİM3 Yakınlaşınca Önceden Hesaplanmış 6 Şubat Bina/Blok Katmanı ----
   function checkAndLoadPrecomputedBuildings() {
+    var statusEl = document.getElementById("bldgLayerNote");
+    var emptyFc = { type: "FeatureCollection", features: [] };
     if (!state.mapReady || !state.showBldg) {
       if (state.mapReady && state.map.getSource("precomp-bldg")) {
-        state.map.getSource("precomp-bldg").setData({ type: "FeatureCollection", features: [] });
+        state.map.getSource("precomp-bldg").setData(emptyFc);
+      }
+      if (statusEl && !state.showBldg) {
+        statusEl.textContent = "Sağ üstteki \"6 Şubat Binaları (v4)\" düğmesini açıp Antakya, İslahiye, Adıyaman, K.Maraş veya Osmaniye'ye yaklaşınca (zoom ≥ 11,5) önceden hesaplanmış dondurulmuş v4 en riskli %15 yapı birimi olasılıkları yüklenir.";
       }
       return;
     }
@@ -949,17 +1008,26 @@
     var hit = PRECOMP_REGIONS.find(function (r) {
       return Math.abs(c.lng - r.lon) <= r.radiusDeg && Math.abs(c.lat - r.lat) <= r.radiusDeg;
     });
-    var statusEl = document.getElementById("bldgLayerNote");
     if (!hit || zoom < 11.5) {
-      statusEl.textContent = "6 Şubat bölgelerinden birine (Antakya, İslahiye, Adıyaman, K.Maraş, Osmaniye) yaklaşınca (zoom ≥ 12) önceden hesaplanmış v4 hasar olasılıkları açılır.";
+      if (state.map.getSource("precomp-bldg")) {
+        state.map.getSource("precomp-bldg").setData(emptyFc);
+      }
+      statusEl.textContent = "6 Şubat bölgelerinden birine (Antakya, İslahiye, Adıyaman, K.Maraş, Osmaniye) yaklaşınca (zoom ≥ 11,5) önceden hesaplanmış v4 hasar olasılıkları açılır.";
       return;
     }
     statusEl.textContent = hit.label + " için önceden hesaplanmış 5. gün v4 hasar olasılığı yükleniyor...";
     var rk = hit.key;
     function renderLoaded(stObj) {
-      if (!stObj || !stObj.damage_blocks) return;
-      state.map.getSource("precomp-bldg").setData(stObj.damage_blocks);
-      statusEl.textContent = hit.label + ": önceden hesaplanmış v4 blok hasar olasılıkları aktif (data/state_" + rk + "_t120h.js).";
+      if (!state.showBldg || !state.mapReady) return;
+      var fc = stObj && (stObj.damage_blocks || stObj.top15_units);
+      if (!fc || !Array.isArray(fc.features) || !fc.features.length) {
+        state.map.getSource("precomp-bldg").setData(emptyFc);
+        statusEl.textContent = hit.label + " için önceden hesaplanmış bina/birim verisi bulunamadı.";
+        return;
+      }
+      state.map.getSource("precomp-bldg").setData(fc);
+      var unitTxt = stObj.damage_blocks ? "blok" : "en riskli %15 yapı birimi";
+      statusEl.textContent = hit.label + ": " + ORTAK.fmtInt(fc.features.length) + " " + unitTxt + " (5. gün v4 hasar olasılığı) haritada aktif (data/state_" + rk + "_t120h.js).";
     }
     if (window.KRIZ_STATIC && window.KRIZ_STATIC.states && window.KRIZ_STATIC.states[rk + "|t120h"]) {
       renderLoaded(window.KRIZ_STATIC.states[rk + "|t120h"]);
@@ -971,10 +1039,14 @@
     var scr = document.createElement("script");
     scr.src = "data/state_" + rk + "_t120h.js";
     scr.onload = function () {
-      renderLoaded(window.KRIZ_STATIC.states[rk + "|t120h"]);
+      if (!state.showBldg) return;
+      renderLoaded(window.KRIZ_STATIC && window.KRIZ_STATIC.states && window.KRIZ_STATIC.states[rk + "|t120h"]);
     };
     scr.onerror = function () {
-      statusEl.textContent = hit.label + " bina katmanı dosyası bu pakette bulunamadı.";
+      delete state.loadedPrecomp[rk];
+      if (state.showBldg) {
+        statusEl.textContent = hit.label + " bina katmanı dosyası bu pakette bulunamadı.";
+      }
     };
     document.head.appendChild(scr);
   }
@@ -1168,15 +1240,35 @@
           id: "precomp-bldg-layer",
           type: "fill",
           source: "precomp-bldg",
+          filter: ["==", ["geometry-type"], "Polygon"],
           paint: {
             "fill-color": [
-              "interpolate", ["linear"], ["coalesce", ["get", "p_dmg"], 0],
+              "interpolate", ["linear"], ["coalesce", ["get", "p_any"], ["get", "p_dmg"], ["get", "damage_prob"], 0],
               0.0, "#22c55e",
               0.25, "#eab308",
               0.55, "#f97316",
               0.80, "#dc2626"
             ],
             "fill-opacity": 0.72
+          }
+        },
+        {
+          id: "precomp-bldg-points",
+          type: "circle",
+          source: "precomp-bldg",
+          filter: ["==", ["geometry-type"], "Point"],
+          paint: {
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 2.8, 14, 5.2, 16, 7.5],
+            "circle-color": [
+              "interpolate", ["linear"], ["coalesce", ["get", "p_any"], ["get", "p_dmg"], ["get", "damage_prob"], 0],
+              0.0, "#22c55e",
+              0.25, "#eab308",
+              0.55, "#f97316",
+              0.80, "#dc2626"
+            ],
+            "circle-opacity": 0.86,
+            "circle-stroke-width": 0.6,
+            "circle-stroke-color": "#070d19"
           }
         },
         {
@@ -1444,6 +1536,7 @@
     var istDistSel = document.getElementById("istPlanDistrictSel");
     if (istDistSel) {
       istDistSel.addEventListener("change", function () {
+        syncIstanbulBannerDistrict(istDistSel.value);
         if (_lastIstMatchObs) {
           renderIstanbulMatchResult(_lastIstMatchObs, _lastIstMatchMode, _lastIstMatchOpts);
         }
@@ -1483,7 +1576,7 @@
           if (parsed.pga_g.zeytinburnu != null) document.getElementById("manPgaZeytinburnu").value = parsed.pga_g.zeytinburnu.toFixed(4);
           if (parsed.pga_g.avcilar != null) document.getElementById("manPgaAvcilar").value = parsed.pga_g.avcilar.toFixed(4);
           if (parsed.M != null) document.getElementById("manMag").value = String(parsed.M);
-          renderIstanbulMatchResult(parsed, "ShakeMap JSON (" + parsed.source_format + ")", { useMag: parsed.M != null });
+          renderIstanbulMatchResult(parsed, "ShakeMap JSON (" + ORTAK.sourceFormatLabel(parsed.source_format) + ")", { useMag: parsed.M != null });
         } catch (err) {
           document.getElementById("istMatchOutput").innerHTML =
             "<div class='sim-note-muted' style='color:#fca5a5;'>" + ORTAK.escapeHtml(err.message) + "</div>";

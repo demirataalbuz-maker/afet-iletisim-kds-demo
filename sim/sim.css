@@ -804,3 +804,82 @@ input[type="range"].sim-range {
     border-top: 1px solid var(--border);
   }
 }
+
+@media (max-width: 768px) {
+  body.sim-body {
+    overflow-x: hidden;
+  }
+  .sim-map-wrap {
+    height: 60vh;
+    min-height: 440px;
+  }
+  .sim-timer-hud {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    transform: none;
+    border-radius: 10px;
+    padding: 5px 10px;
+    gap: 4px 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+  .sim-wave-tag {
+    font-size: 10px;
+  }
+  .sim-map-tools {
+    top: 56px;
+    left: 6px;
+    right: 6px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .sim-map-tool-btn {
+    padding: 4px 7px;
+    font-size: 9.8px;
+    text-align: center;
+  }
+  .sim-legend-box {
+    bottom: 46px;
+    left: 6px;
+    padding: 4px 7px;
+    font-size: 9.2px;
+    gap: 3px;
+    max-width: calc(100% - 54px);
+  }
+  .sim-legend-chip {
+    width: 22px;
+    padding: 1px 0;
+    font-size: 8.6px;
+  }
+  .sim-map-wrap .maplibregl-ctrl-bottom-right {
+    bottom: 46px;
+    right: 4px;
+  }
+  .sim-attrib-bar {
+    bottom: 2px;
+    left: 4px;
+    right: 4px;
+    justify-content: flex-start;
+  }
+  .sim-attrib-inner {
+    font-size: 8px;
+    padding: 2px 5px;
+    line-height: 1.25;
+    max-height: 40px;
+    overflow-y: auto;
+  }
+  .sim-sidebar {
+    padding: 8px 9px 14px;
+  }
+  .sim-kpi-grid {
+    gap: 4px;
+  }
+  .sim-kpi .val {
+    font-size: 13px;
+  }
+}

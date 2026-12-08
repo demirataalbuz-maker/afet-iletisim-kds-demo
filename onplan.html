@@ -80,7 +80,7 @@
   <div>
     <b>Karar Destek Prototipi (İstanbul 4 İlçe).</b>
     Gerçek operatör saha verisi yoktur; varsayılan baz istasyonları <b>SENTETİK</b>, bina hasarı İBB 2019 verisine kalibre <b>olasılık tahminidir</b>.
-    Yol kapanma tahmini 6 Şubat sınamasında sınırlı kalmıştır (&#954; &#8776; 0,2&#8211;0,3); iletim/backhaul ağı model dışıdır.
+    Yol kapanma tahmini 6 Şubat sınamasında sınırlı kalmıştır (&#954; (uyum katsayısı) &#8776; 0,2&#8211;0,3); iletim ağı model dışıdır.
   </div>
 </div>
 
@@ -115,11 +115,11 @@
           <div class="mc-label">Katmanlar</div>
           <label class="chk-row">
             <input type="checkbox" id="chkPlanSebeke" checked/>
-            <span>Ana Plan: Şebeke Kaybına Göre (<code>plan_sebeke</code>)</span>
+            <span>Ana Plan: Şebeke Kaybına Göre</span>
           </label>
           <label class="chk-row">
             <input type="checkbox" id="chkPlanKapsama"/>
-            <span>İkincil Plan: Yalnız Kapsama (<code>plan</code> / ip07)</span>
+            <span>İkincil Plan: Yalnız Kapsama</span>
           </label>
           <label class="chk-row">
             <input type="checkbox" id="chkYol" checked/>
@@ -131,20 +131,37 @@
           </label>
           <label class="chk-row">
             <input type="checkbox" id="chkAday"/>
-            <span>COW Aday Alanları (<code>aday</code>)</span>
+            <span>COW Aday Alanları</span>
           </label>
           <label class="chk-row">
             <input type="checkbox" id="chkBina"/>
             <span id="lblBina">Binalar (yıkılma olasılığı) <small id="binaStatus"></small></span>
           </label>
           <label class="chk-row" id="rowSahaEnerji">
-            <input type="checkbox" id="chkSahaEnerji" disabled/>
-            <span id="lblSahaEnerji">Saha Enerji (SENTETİK) <small id="sahaEnerjiNote"></small></span>
+            <input type="checkbox" id="chkSahaEnerji"/>
+            <span id="lblSahaEnerji">Saha Enerji Önceliği (SENTETİK) <small id="sahaEnerjiNote">(açınca yüklenir)</small></span>
+          </label>
+          <label class="chk-row" id="rowG46Depo">
+            <input type="checkbox" id="chkG46Depo"/>
+            <span>Sağlam Plan &amp; Depolar (G46 / G46b) <small id="g46DepoStatus"></small></span>
           </label>
           <label class="chk-row">
             <input type="checkbox" id="chkIlkSokaklar"/>
-            <span>İlk Açılacak Sokaklar (G8 ön plan) <small id="sokakStatus"></small></span>
+            <span>İlk Açılacak Sokaklar (enkaz ön planı) <small id="sokakStatus"></small></span>
           </label>
+        </div>
+
+        <div class="mc-group mc-subbox" id="g46DepoBox" style="display:none;">
+          <div class="mc-label-row">
+            <span>Ön konuşlu depo sayısı:</span>
+            <span class="mc-sub tabular-nums" id="g46DepoReachNote">1&#8211;3 depo</span>
+          </div>
+          <div class="seg-btns seg-btns-3" role="group" aria-label="Depo sayısı">
+            <button type="button" class="seg-btn" data-depo-n="1">1 Depo</button>
+            <button type="button" class="seg-btn" data-depo-n="2">2 Depo</button>
+            <button type="button" class="seg-btn active" data-depo-n="3">3 Depo</button>
+          </div>
+          <div class="mc-hint" id="g46DepoTimeHint">G46b kademeli erişim ve G35 varış süresi [VARSAYIM]</div>
         </div>
 
         <div class="mc-group mc-subbox" id="sokakKmBox">
@@ -163,11 +180,13 @@
       <div class="leg-row"><span class="leg-line" style="background:#eab308"></span> %5 &#8211; %15</div>
       <div class="leg-row"><span class="leg-line" style="background:#f97316"></span> %15 &#8211; %35</div>
       <div class="leg-row"><span class="leg-line" style="background:#ef4444"></span> &#8805; %35</div>
-      <div class="leg-row"><span class="leg-dot" style="background:#22d3ee;border:2px solid #fde047"></span> Ana Plan (<code>plan_sebeke</code>)</div>
-      <div class="leg-row"><span class="leg-dot" style="background:#c084fc;border:2px solid #f5d0fe"></span> İkincil Plan (<code>plan</code>)</div>
+      <div class="leg-row"><span class="leg-dot" style="background:#22d3ee;border:2px solid #fde047"></span> Ana Plan (Şebeke Kaybı)</div>
+      <div class="leg-row"><span class="leg-dot" style="background:#c084fc;border:2px solid #f5d0fe"></span> İkincil Plan (Yalnız Kapsama)</div>
+      <div class="leg-row"><span class="leg-dot" style="background:#dc2626;border:1.5px solid #fbbf24"></span> Saha Enerji (SENTETİK ilk 10)</div>
+      <div class="leg-row"><span class="leg-dot" style="background:#22c55e;border:2px solid #fde047"></span> G46 Sağlam &middot; <span class="leg-sq" style="background:#f97316;border:1.5px solid #fef08a"></span> Depo (G46b)</div>
       <div class="leg-row"><span class="leg-line" style="background:#38bdf8;height:4px"></span> Rota &middot; <span style="color:#fde047">- -</span> Yedek</div>
-      <div class="leg-row"><span class="leg-line" style="background:#f43f5e;height:3.5px"></span> G8 İlk %20 &middot; <span class="leg-line" style="background:#d946ef;height:3px"></span> %20&#8211;50</div>
-      <div class="leg-row"><span class="leg-line" style="background:#a855f7;height:2.5px"></span> G8 %50&#8211;80 &middot; <span class="leg-line" style="background:#38bdf8;height:2px"></span> %80&#8211;100</div>
+      <div class="leg-row"><span class="leg-line" style="background:#f43f5e;height:3.5px"></span> İlk Sokak %20 &middot; <span class="leg-line" style="background:#d946ef;height:3px"></span> %20&#8211;50</div>
+      <div class="leg-row"><span class="leg-line" style="background:#a855f7;height:2.5px"></span> İlk Sokak %50&#8211;80 &middot; <span class="leg-line" style="background:#38bdf8;height:2px"></span> %80&#8211;100</div>
     </div>
 
     <!-- G13: Tam ekran Jüri Demosu (sabit hızda otomatik anlatım) -->
@@ -327,6 +346,7 @@
             <label for="liveRadiusSel">Erişim yarıçapı:</label>
             <select id="liveRadiusSel">
               <option value="1000" selected>1,0 km (800 MHz dış mekân)</option>
+              <option value="750">0,75 km (1800 MHz · 3GPP UMa)</option>
               <option value="600">0,6 km (yoğun kent / 2600 MHz)</option>
             </select>
           </div>

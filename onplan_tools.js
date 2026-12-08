@@ -43,6 +43,47 @@
     return OSM_TUR_TR[k] || String(tur);
   }
 
+  var DISTRICT_TR = {
+    bakirkoy: "Bakırköy",
+    fatih: "Fatih",
+    zeytinburnu: "Zeytinburnu",
+    avcilar: "Avcılar"
+  };
+
+  function districtNameTr(slug) {
+    if (!slug) return "İstanbul";
+    return DISTRICT_TR[String(slug).toLowerCase()] || String(slug);
+  }
+
+  var OSM_YOL_TR = {
+    residential: "mahalle içi",
+    secondary: "ikincil cadde",
+    primary: "ana cadde",
+    tertiary: "ara cadde",
+    trunk: "ana arter",
+    motorway: "otoyol",
+    service: "servis yolu",
+    unclassified: "ara sokak",
+    living_street: "yaya öncelikli sokak",
+    pedestrian: "yaya yolu",
+    track: "toprak yol",
+    road: "yol",
+    secondary_link: "ikincil bağlantı",
+    primary_link: "ana cadde bağlantısı",
+    tertiary_link: "ara cadde bağlantısı",
+    trunk_link: "ana arter bağlantısı",
+    motorway_link: "otoyol bağlantısı"
+  };
+
+  function highwayLabel(hw) {
+    if (typeof window !== "undefined" && window.ORTAK && typeof window.ORTAK.highwayLabel === "function") {
+      return window.ORTAK.highwayLabel(hw);
+    }
+    if (!hw) return "—";
+    var k = String(hw).trim().toLowerCase();
+    return OSM_YOL_TR[k] || String(hw);
+  }
+
   function placeLabel(ad, tur) {
     if (ad && String(ad).trim()) return String(ad);
     return "İsimsiz (" + turLabel(tur) + ")";
@@ -169,10 +210,51 @@
     var firstCowName = placeLabel(firstCow.ad, firstCow.tur);
     var cemInTop10 = psFeats.filter(isCemeteryFeat).length;
 
-    // Adım 5: 6 Şubat doğrulama
+    // Adım 5: 6 Şubat doğrulama (+ opsiyonel G38/G41/G46/G47 güncel özet)
     var dog = core.dogrulama || {};
     var dogDy10 = ((dog.yontemler || {}).dayanikli || {})["10"] || {};
     var dogSf10 = ((dog.yontemler || {}).saf_kapsama || {})["10"] || {};
+    var obsRoadClosure = dog.gozlenen_kapanma_km_payi_emsr_parca != null
+      ? dog.gozlenen_kapanma_km_payi_emsr_parca
+      : dog.gozlenen_kapanma_km_payi;
+    var dogBolgeRaw = dog.bolge || "Adıyaman (EMSR648 AOI02), 6 Şubat 2023";
+    var dogBolgeLabel = /6\s*Şubat/i.test(dogBolgeRaw) ? dogBolgeRaw : ("6 Şubat " + dogBolgeRaw);
+
+    var hocaOzet = typeof window !== "undefined" ? window.__HOCA_OZET : null;
+    var dogOzet = typeof window !== "undefined" ? window.__DOGRULAMA_OZET : null;
+    var slugKey = meta.ilce || opts.districtSlug || "";
+    var g41Row40 = dogOzet && dogOzet.G41_birlesik_butce && dogOzet.G41_birlesik_butce.ilceler_40m
+      ? dogOzet.G41_birlesik_butce.ilceler_40m[slugKey]
+      : null;
+    var g38Dist = hocaOzet && hocaOzet.G38_kac_cow && hocaOzet.G38_kac_cow.ilceler
+      ? hocaOzet.G38_kac_cow.ilceler[districtName]
+      : null;
+    var g46Dist = hocaOzet && hocaOzet.G46_saglam_plan && hocaOzet.G46_saglam_plan.ilceler
+      ? hocaOzet.G46_saglam_plan.ilceler[districtName]
+      : null;
+    var g47YolAuc = hocaOzet && hocaOzet.G47_uydu_hasar && hocaOzet.G47_uydu_hasar.deneme2_xview2_yol_auc
+      ? hocaOzet.G47_uydu_hasar.deneme2_xview2_yol_auc.S1_koridor__kmaras_dogu_kor
+      : null;
+
+    var g38G41Note = "";
+    if (g41Row40) {
+      g38G41Note = " Ortak 40 M TL bütçede (G41, VARSAYIM) önerilen karışım " +
+        fmtInt(g41Row40.ort_jen) + " jeneratör + " + fmtInt(g41Row40.ort_cow) + " COW (+%" +
+        fmtDec(g41Row40.fark_ayri_50_50_pct, 1) + " vs ayrı 50/50).";
+    } else {
+      g38G41Note = " Gerçekçi kapasitede (G38/G41) asıl karar COW sayısı ve jeneratör–COW ortak bütçe karışımıdır.";
+    }
+    if (g38Dist && g38Dist["1700"]) {
+      g38G41Note += " 1.700 kişi/COW bandında %50 için " + g38Dist["1700"].bilen + " COW gerekir.";
+    }
+
+    var g46G47Note = "";
+    if (g46Dist && g46Dist.saglam != null) {
+      g46G47Note = " Sağlam plan (G46, e0275_k8000) bu ilçede en kötü kaybı " + fmtDec(g46Dist.saglam, 2) + " puanda tutar.";
+    }
+    if (g47YolAuc != null) {
+      g46G47Note += " Uydu sonrası yol kör testi (G47 K.Maraş doğu) AUC " + fmtDec(g47YolAuc, 2) + ".";
+    }
 
     return [
       {
@@ -193,7 +275,7 @@
         ],
         scen: "all",
         cowN: 10,
-        layers: { planSebeke: false, planKapsama: false, yol: false, mahalle: false, aday: false, bina: false, sahaEnerji: false },
+        layers: { planSebeke: false, planKapsama: false, yol: false, mahalle: false, aday: false, bina: false, sahaEnerji: false, g46Depo: false, ilkSokaklar: false },
         fitDistrict: true,
         clearSelection: true
       },
@@ -215,7 +297,7 @@
         ],
         scen: "all",
         cowN: 10,
-        layers: { planSebeke: false, planKapsama: false, yol: false, mahalle: true, aday: false, bina: false, sahaEnerji: false },
+        layers: { planSebeke: false, planKapsama: false, yol: false, mahalle: true, aday: false, bina: false, sahaEnerji: false, g46Depo: false, ilkSokaklar: false },
         fitDistrict: true,
         clearSelection: true
       },
@@ -237,15 +319,15 @@
         ],
         scen: "m76",
         cowN: 10,
-        layers: { planSebeke: false, planKapsama: false, yol: true, mahalle: true, aday: false, bina: false, sahaEnerji: false },
+        layers: { planSebeke: false, planKapsama: false, yol: true, mahalle: true, aday: false, bina: false, sahaEnerji: false, g46Depo: false, ilkSokaklar: false },
         fitDistrict: true,
         clearSelection: true
       },
       {
         id: "cow_plani",
-        pill: "4. COW Planı",
-        title: "İki Rejimli Bulgu: Önce Enerji, Sonra Şebeke-Bilen COW",
-        source: "Dış Örnek COW & Enerji Tarama",
+        pill: "4. COW & Bütçe Planı",
+        title: "İki Rejim ve Ortak Bütçe: Önce Enerji, Sonra Şebeke-Bilen COW",
+        source: "Dış Örnek COW · G38/G41",
         text:
           (sbHz.ortalama != null
             ? ("Yaygın elektrik kesintisinde (Hazus ankrajsız TM, ort. " + fmtPct(hzPct, 1) + " kesinti) iki COW planı neredeyse eşitlenir (" +
@@ -253,38 +335,39 @@
             : "") +
           "Elektriğin büyük kısmı tutulduğunda (%27,5 kesinti, 1 km, 8.000 kişi [VARSAYIM]), şebeke kaybını bilen 10 COW planı medyan " +
           fmtInt(ip14e.kayip_nufus_medyan) + " kayıp nüfusun " + fmtPct(sbE.ortalama, 1) + "'ini, yalnız nüfus planı " +
-          fmtPct(noE.ortalama, 1) + "'ini karşılar. Örnek kamusal aday #" + firstCowSira + " " + firstCowName +
+          fmtPct(noE.ortalama, 1) + "'ini karşılar." + g38G41Note + " Örnek kamusal aday #" + firstCowSira + " " + firstCowName +
           " (erişim: " + fmtPct(firstCow.dayaniklilik, 1) +
           (cemInTop10 > 0 ? "; not: ilk 10'daki " + cemInTop10 + " OSM mezarlık alanı Canlı Motorda hariç tutulabilir" : "") + ").",
         kpis: [
           { lbl: "Yaygın kesinti (Hazus)", val: sbHz.ortalama != null ? (fmtPct(sbHz.ortalama, 1) + " / " + fmtPct(noHz.ortalama, 1)) : fmtInt(ip14e.kayip_nufus_medyan), sub: sbHz.ortalama != null ? ("Ort. kesinti " + fmtPct(hzPct, 1) + " → önce sabit enerji") : ("p90: " + fmtInt(ip14e.kayip_nufus_p90)) },
-          { lbl: "Kısmi kesinti (e=%27,5)", val: fmtPct(sbE.ortalama, 1) + " vs " + fmtPct(noE.ortalama, 1), sub: "Şebeke-bilen vs nüfus (8.000 tavan [VARSAYIM])" },
+          { lbl: "Kısmi kesinti (e=%27,5)", val: fmtPct(sbE.ortalama, 1) + " vs " + fmtPct(noE.ortalama, 1), sub: g41Row40 ? ("G41 40 M TL: " + fmtInt(g41Row40.ort_jen) + "J+" + fmtInt(g41Row40.ort_cow) + "C [VARSAYIM]") : "Şebeke-bilen vs nüfus (8.000 tavan [VARSAYIM])" },
           { lbl: "Örnek nokta #" + firstCowSira, val: fmtPct(firstCow.dayaniklilik, 1), sub: firstCowName + " (erişim olasılığı)" }
         ],
         scen: "all",
         cowN: 10,
-        layers: { planSebeke: true, planKapsama: false, yol: true, mahalle: true, aday: false, bina: false, sahaEnerji: false },
+        layers: { planSebeke: true, planKapsama: false, yol: true, mahalle: true, aday: false, bina: false, sahaEnerji: false, g46Depo: false, ilkSokaklar: false },
         focusSira: firstCowSira
       },
       {
         id: "dogrulama",
-        pill: "5. Doğrulama & Sınırlar",
-        title: "6 Şubat Adıyaman Dürüst Sınaması ve Model Sınırları",
-        source: "Copernicus EMSR648 · 72s Enerji",
+        pill: "5. Doğrulama & Sağlamlık",
+        title: "6 Şubat Adıyaman Dürüst Sınaması, Sağlam Plan ve Sınırlar",
+        source: "Copernicus EMSR648 · G46/G47",
         text:
-          "6 Şubat " + (dog.bolge || "Adıyaman") + " sınamasında 10/10 COW noktasına ulaşıldı; ancak dayanıklı ve saf kapsama aynı 10 noktayı seçti (" +
+          dogBolgeLabel + " sınamasında 10/10 COW noktasına ulaşıldı; ancak dayanıklı ve saf kapsama aynı 10 noktayı seçti (" +
           fmtPct(dogDy10.kapsama, 1) + " toplam, " + fmtPct(dogDy10.hasarli_bina_kapsama, 1) + " hasarlı bina kapsaması) — " +
           "yani bu tek bölgede yöntem üstünlüğü ayrışmadı. Model yol kapanmasını gözlenenin altında tahmin etti (" +
-          fmtPct(dog.model_kapanma_km_payi, 2) + " vs " + fmtPct(dog.gozlenen_kapanma_km_payi, 2) + "); bu bulgu k = 0,75 kalibrasyonuna girdi. " +
-          "Sınırlar: sahalar SENTETİK, yol κ ≈ 0,2–0,3, telekom iletim/backhaul yok.",
+          fmtPct(dog.model_kapanma_km_payi, 2) + " vs " + fmtPct(obsRoadClosure, 2) + "); bu bulgu k = 0,75 kalibrasyonuna girdi." +
+          g46G47Note +
+          " Sınırlar: sahalar SENTETİK, yol κ (uyum katsayısı) ≈ 0,2–0,3, telekom iletim ağı model dışı.",
         kpis: [
           { lbl: "Adıyaman erişim (aynı 10 nokta)", val: fmtPct(dogDy10.kapsama, 1) + " vs " + fmtPct(dogSf10.kapsama, 1), sub: "Dayanıklı = saf kapsama (üstünlük ayrışmadı)" },
-          { lbl: "Yol kapanması (model vs gözlem)", val: fmtPct(dog.model_kapanma_km_payi, 2) + " vs " + fmtPct(dog.gozlenen_kapanma_km_payi, 2), sub: "Eksik tahmin → k=0,75 kalibrasyonu" },
-          { lbl: "72s eşd. kazanç (kap=1.000)", val: fmtInt(cow10pga.kazanc_esdeger_kisi_72s) + " COW", sub: "10 jeneratör: " + fmtInt(jen10.kazanc_esdeger_kisi_72s) + " kişi [VARSAYIM]" }
+          { lbl: "Yol kapanması (model vs gözlem)", val: fmtPct(dog.model_kapanma_km_payi, 2) + " vs " + fmtPct(obsRoadClosure, 2), sub: "EMSR parça gözlemi → k=0,75 kalibrasyonu" },
+          { lbl: "72s eşd. kazanç (kap=1.000)", val: fmtInt(cow10pga.kazanc_esdeger_kisi_72s) + " eşdeğer kişi (10 COW)", sub: "10 jeneratör: " + fmtInt(jen10.kazanc_esdeger_kisi_72s) + " eşd. kişi [VARSAYIM]" }
         ],
         scen: "all",
         cowN: 10,
-        layers: { planSebeke: true, planKapsama: false, yol: true, mahalle: true, aday: false, bina: false, sahaEnerji: false },
+        layers: { planSebeke: true, planKapsama: false, yol: true, mahalle: true, aday: false, bina: false, sahaEnerji: false, g46Depo: false, ilkSokaklar: false },
         fitDistrict: true,
         clearSelection: true
       }
@@ -320,12 +403,13 @@
     };
 
     var speedEl = this._el("demoSpeedSel");
-    if (speedEl && speedEl.value && isFinite(Number(speedEl.value))) {
+    if (speedEl && speedEl.value && isFinite(Number(speedEl.value)) && Number(speedEl.value) >= 3000) {
       this.stepMs = Math.max(3000, Number(speedEl.value));
     }
 
     this.steps = buildDemoSteps(core, this.api.getYol(), {
-      matchedScenarioId: st.matchedScenarioId
+      matchedScenarioId: st.matchedScenarioId,
+      districtSlug: st.district
     });
     if (!this.steps.length) return false;
 
@@ -395,7 +479,8 @@
     if (!core) return;
     var st = this.api.getState();
     this.steps = buildDemoSteps(core, this.api.getYol(), {
-      matchedScenarioId: st.matchedScenarioId
+      matchedScenarioId: st.matchedScenarioId,
+      districtSlug: st.district
     });
     this._renderStepUi(this.stepIdx);
   };
@@ -791,7 +876,7 @@
         sira: Number(p.sira),
         ilce: districtName,
         butce_km: kmLimit.toFixed(2),
-        tur: p.tur || "—",
+        tur: highwayLabel(p.tur),
         uzunluk_m: p.uzunluk_m != null ? Number(p.uzunluk_m).toFixed(1) : "",
         km_kumulatif: p.km_kumulatif != null ? Number(p.km_kumulatif).toFixed(3) : "",
         secilme_payi: p.secilme_payi != null ? Number(p.secilme_payi).toFixed(4) : "",
@@ -1060,16 +1145,37 @@
 
     var prevReady = window.__ONPLAN_ON_DATA_READY;
     var pendingAutoDemo = false;
+    var customSpeedMs = null;
     try {
       var qs = new URLSearchParams((window.location || {}).search || "");
       if (qs.get("demo") === "1") pendingAutoDemo = true;
       var qHiz = qs.get("hiz");
       if (qHiz && isFinite(Number(qHiz)) && Number(qHiz) >= 3) {
-        var msVal = String(Math.round(Number(qHiz)) * 1000);
+        var secVal = Math.round(Number(qHiz));
+        var msVal = String(secVal * 1000);
+        customSpeedMs = secVal * 1000;
         var sel = document.getElementById("demoSpeedSel");
-        if (sel) sel.value = msVal;
+        if (sel) {
+          var hasOpt = false;
+          if (sel.options && sel.options.length) {
+            for (var oi = 0; oi < sel.options.length; oi++) {
+              if (String(sel.options[oi].value) === msVal) {
+                hasOpt = true;
+                break;
+              }
+            }
+          }
+          if (!hasOpt && typeof document.createElement === "function" && typeof sel.appendChild === "function") {
+            var opt = document.createElement("option");
+            opt.value = msVal;
+            opt.textContent = secVal + " sn/adım (özel)";
+            sel.appendChild(opt);
+          }
+          sel.value = msVal;
+        }
       }
     } catch (_e) {}
+    if (customSpeedMs) demo.stepMs = customSpeedMs;
 
     window.__ONPLAN_ON_DATA_READY = function (slug, kind) {
       if (typeof prevReady === "function") prevReady(slug, kind);
@@ -1293,7 +1399,10 @@
       var chk = document.getElementById("chkLivePlanLayer");
       if (chk && !chk.checked) return;
       if (!res || !res.anaPlan) return;
+      var coreNow = api.getCore();
       res.anaPlan.forEach(function (pt) {
+        var ap = findAdayByOsmId(coreNow, pt.osm_id);
+        var candLbl = ap ? placeLabel(ap.ad, ap.tur) : ("OSM " + pt.osm_id);
         var marker = L.circleMarker([pt.lat, pt.lon], {
           radius: 7,
           color: "#fef08a",
@@ -1302,7 +1411,7 @@
           fillOpacity: 0.9,
         });
         marker.bindPopup(
-          "<b>Canlı Motor COW #" + pt.sira + "</b> (SENTETİK aday)<br>" +
+          "<b>Canlı Motor COW #" + pt.sira + "</b> — " + escHtmlTool(candLbl) + " (SENTETİK aday)<br>" +
           "OSM ID: <code>" + escHtmlTool(pt.osm_id) + "</code><br>" +
           "Karşılanan kayıp (ort.): <b>" + fmtIntTool(pt.ortalama_karsilanan_kisi) + "</b> kişi<br>" +
           "Erişim dayanıklılığı: <b>" + fmtPctTool(pt.dayaniklilik, 1) + "</b><br>" +
@@ -1322,7 +1431,7 @@
 
       if (statusEl) {
         statusEl.textContent =
-          slug + " · " + res.opts.nCow + " COW · " + fmtIntTool(res.opts.capacity) +
+          districtNameTr(slug) + " · " + res.opts.nCow + " COW · " + fmtIntTool(res.opts.capacity) +
           " kişi kap. · " + res.opts.radiusM + " m yarıçap" +
           (res.excludedCount ? " · " + res.excludedCount + " mezarlık hariç" : "") +
           " (" + res.elapsed_ms + " ms, " + (res.nRealizations || 220) + " gerçekleşme · SENTETİK).";
@@ -1380,7 +1489,7 @@
         var lCsv = document.getElementById("btnExportLiveCsv");
         if (lBox) lBox.innerHTML = "";
         if (lCsv) lCsv.disabled = true;
-        if (lStatus) lStatus.textContent = "İlçe değişti (" + newSlug + "). Yeni ilçe için tarayıcıda yeniden hesaplayın.";
+        if (lStatus) lStatus.textContent = "İlçe değişti (" + districtNameTr(newSlug) + "). Yeni ilçe için tarayıcıda yeniden hesaplayın.";
       }
       if (lastOpSlug && lastOpSlug !== newSlug) {
         clearOpLayer();
@@ -1391,7 +1500,7 @@
         var oCsv = document.getElementById("btnExportOpCsv");
         if (oBox) oBox.innerHTML = "";
         if (oCsv) oCsv.disabled = true;
-        if (oStatus) oStatus.textContent = "İlçe değişti (" + newSlug + "). Yeni ilçe için 72 saatlik hesabı tekrar çalıştırın.";
+        if (oStatus) oStatus.textContent = "İlçe değişti (" + districtNameTr(newSlug) + "). Yeni ilçe için 72 saatlik hesabı tekrar çalıştırın.";
       }
     }
 
@@ -1423,15 +1532,18 @@
         excludedOsmIds: excludedOsmIds,
       };
       if (btn) btn.disabled = true;
-      if (statusEl) statusEl.textContent = slug + " yerel hesap paketi yükleniyor ve tarayıcıda hesaplanıyor...";
+      if (statusEl) statusEl.textContent = districtNameTr(slug) + " yerel hesap paketi yükleniyor ve tarayıcıda hesaplanıyor...";
 
       loadMotorScript(slug, "ip14").then(function (motor) {
+        if (api.getState().district !== slug) return;
         if (typeof window.IP14Engine === "undefined") {
           throw new Error("IP14Engine yüklenemedi.");
         }
         var res = window.IP14Engine.solveLivePlan(motor, opts);
+        if (api.getState().district !== slug) return;
         renderLiveIp14Result(slug, res);
       }).catch(function (err) {
+        if (api.getState().district !== slug) return;
         if (statusEl) statusEl.textContent = "Hata: " + (err && err.message ? err.message : String(err));
       }).finally(function () {
         if (btn) btn.disabled = false;
@@ -1529,7 +1641,7 @@
       var allWarnings = (warnings || []).concat(res.warnings || []);
       if (statusEl) {
         statusEl.textContent =
-          slug + " · " + res.nSahalar + " saha (" + res.mevcutJeneratorSayisi + " mevcut jeneratörlü) · " +
+          districtNameTr(slug) + " · " + res.nSahalar + " saha (" + res.mevcutJeneratorSayisi + " mevcut jeneratörlü) · " +
           modeTag + " · " + res.elapsed_ms + " ms" +
           (allWarnings.length ? " | Uyarı: " + allWarnings.join(" · ") : "");
       }
@@ -1581,9 +1693,10 @@
       var statusEl = document.getElementById("opStatus");
       var elecMode = String((document.getElementById("opElecMode") || {}).value || "elektrik_pga_essm_ankrajsiz_tm");
       var nGen = Number((document.getElementById("opGenN") || {}).value || 10);
-      if (statusEl) statusEl.textContent = slug + " motor_ip27.js yükleniyor ve 72 saatlik hesap yapılıyor...";
+      if (statusEl) statusEl.textContent = districtNameTr(slug) + " yerel 72 saatlik enerji paketi yükleniyor ve hesaplanıyor...";
 
       loadMotorScript(slug, "ip27").then(function (motor) {
+        if (api.getState().district !== slug) return;
         if (typeof window.IP27Engine === "undefined") {
           throw new Error("IP27Engine yüklenemedi.");
         }
@@ -1596,8 +1709,10 @@
           electricMode: elecMode,
           nGen: nGen,
         });
+        if (api.getState().district !== slug) return;
         renderOperatorResult(slug, res, parsed.warnings);
       }).catch(function (err) {
+        if (api.getState().district !== slug) return;
         if (statusEl) statusEl.textContent = "Hata: " + (err && err.message ? err.message : String(err));
       });
     }
@@ -1638,8 +1753,15 @@
     onClick("btnDownloadSampleCsv", function () {
       var slug = (api.getState().district) || "bakirkoy";
       loadMotorScript(slug, "ip27").then(function (motor) {
+        if (api.getState().district !== slug) return;
+        if (typeof window.IP27Engine === "undefined") {
+          throw new Error("IP27Engine yüklenemedi.");
+        }
         var csvText = "\uFEFF" + window.IP27Engine.buildSampleOperatorCsv(motor);
         triggerCsvDownload(csvText, "ornek_sentetik_sahalar_" + slug + ".csv");
+      }).catch(function (err) {
+        var statusEl = document.getElementById("opStatus");
+        if (statusEl) statusEl.textContent = "Örnek CSV indirilemedi: " + (err && err.message ? err.message : String(err));
       });
     });
 
