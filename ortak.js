@@ -5,7 +5,7 @@
 (function (global) {
   "use strict";
 
-  var PROJECT_NAME = "Afet İletişim KDS · Deprem Öncesi Şebeke Dayanıklılık Planı";
+  var PROJECT_NAME = "Sinyal-0 · Afet İletişim KDS";
 
   // ORTAK_SITE_PLANI.md + Hoca Gösterimi: Giriş + 4 mod (tümü hazır)
   var MODES = [
@@ -15,7 +15,7 @@
       label: "Özet",
       href: "index.html",
       ready: true,
-      title: "5 dakikada proje özeti: sorun, fikir, ana sonuçlar ve sınırlar"
+      title: "Genel bakış: sorun, fikir, ana sonuçlar ve sınırlar"
     },
     {
       id: "onplan",
@@ -144,7 +144,7 @@
 
     container.classList.add("ortak-topbar");
     container.innerHTML =
-      '<a class="ortak-brand ortak-brand-link" href="index.html" title="5 dakikada proje özeti sayfasına dön">' +
+      '<a class="ortak-brand ortak-brand-link" href="index.html" title="Genel bakış sayfasına dön">' +
         '<div class="ortak-pulse-dot" aria-hidden="true"></div>' +
         "<div>" +
           '<div class="ortak-brand-title">' + escapeHtml(PROJECT_NAME) + "</div>" +

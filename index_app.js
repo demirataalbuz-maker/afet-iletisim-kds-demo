@@ -1,4 +1,4 @@
-/* Giriş Sayfası (site/index.html) — 5 Dakikada Proje dinamik içerik bağlayıcı.
+/* Giriş Sayfası (site/index.html) — Sinyal-0 genel bakış dinamik içerik bağlayıcı.
  * Tüm sayılar manifest.js, ozet_sonuclar.js ve dogrulama_ozet.js
  * paketlerinden okunur; elle yazılmış sabit sonuç yoktur.
  */
@@ -11,7 +11,7 @@
   O.renderTopBar(
     document.getElementById("ortakTopBar"),
     "giris",
-    "5 dakikada proje özeti · İstanbul 4 ilçe ön planı ve 6 Şubat doğrulaması"
+    "Deprem öncesi şebeke dayanıklılık platformu · İstanbul 4 ilçe ve 6 Şubat doğrulaması"
   );
 
   O.renderWarnBox(
